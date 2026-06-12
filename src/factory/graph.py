@@ -1,0 +1,61 @@
+"""Factory metagraph wiring: five stages, each guarded by a gate that routes
+pass→next, fail→refine(bounded)→escalate. Compile with a checkpointer so runs are
+resumable and the factory can batch over many segments unattended.
+"""
+
+from __future__ import annotations
+
+from langgraph.graph import END, START, StateGraph
+
+from . import nodes
+from .state import FactoryState
+
+
+def build_factory_graph(checkpointer=None):
+    g = StateGraph(FactoryState)
+
+    # stages
+    g.add_node("diagnose", nodes.diagnose)
+    g.add_node("design_solution", nodes.design_solution)
+    g.add_node("research_economics", nodes.research_economics)
+    g.add_node("compose_story", nodes.compose_story)
+    g.add_node("refine_story", nodes.refine_story)
+    g.add_node("produce_artifacts", nodes.produce_artifacts)
+    g.add_node("escalate", nodes.escalate)
+
+    # gate-evaluation nodes
+    g.add_node("eval_diagnosis", nodes.eval_diagnosis)
+    g.add_node("eval_design", nodes.eval_design)
+    g.add_node("eval_economics", nodes.eval_economics)
+    g.add_node("eval_coherency", nodes.eval_coherency)
+
+    g.add_edge(START, "diagnose")
+
+    # 1. DIAGNOSE → gate
+    g.add_edge("diagnose", "eval_diagnosis")
+    g.add_conditional_edges("eval_diagnosis", nodes.route_after_diagnosis,
+                            {"design_solution": "design_solution", "escalate": "escalate"})
+
+    # 2. DESIGN → gate
+    g.add_edge("design_solution", "eval_design")
+    g.add_conditional_edges("eval_design", nodes.route_after_design,
+                            {"research_economics": "research_economics", "escalate": "escalate"})
+
+    # 3. QUANTIFY → compose (economics gate is checked inside the coherency stage linkage)
+    g.add_edge("research_economics", "compose_story")
+
+    # 4. COMPOSE → gate → produce | refine(bounded) | escalate
+    g.add_edge("compose_story", "eval_economics")
+    g.add_edge("eval_economics", "eval_coherency")
+    g.add_conditional_edges("eval_coherency", nodes.route_after_compose, {
+        "produce_artifacts": "produce_artifacts",
+        "refine_story": "refine_story",
+        "escalate": "escalate",
+    })
+    g.add_edge("refine_story", "eval_economics")   # refine → re-gate
+
+    # 5. PRODUCE → done
+    g.add_edge("produce_artifacts", END)
+    g.add_edge("escalate", END)
+
+    return g.compile(checkpointer=checkpointer)
