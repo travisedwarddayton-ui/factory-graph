@@ -39,11 +39,22 @@ def compose_story(state: FactoryState) -> dict:
     raise NotImplementedError("bind value-story composer (pains+spec+economics → ValueStory)")
 
 
-def refine_story(state: FactoryState) -> dict:
-    """Rewrite the statements the coherency gate flagged. Bumps refine_count['compose']."""
+def bump_refine(state: FactoryState) -> dict:
+    """Deterministic: own the refine counter so the generative rewrite CAN'T forget it.
+
+    Splitting the increment from rewrite_story means route_after_compose always sees
+    the bump, even if a future binding of rewrite_story returns only the new story.
+    Without this, refine_count stays 0 and the loop runs to the recursion limit instead
+    of escalating cleanly — silent until a bad story hits it in an unattended batch."""
     rc = dict(state.refine_count)
     rc["compose"] = rc.get("compose", 0) + 1
-    raise NotImplementedError("bind targeted rewrite over state.issues (then re-gate)")
+    return {"refine_count": rc}
+
+
+def rewrite_story(state: FactoryState) -> dict:
+    """Rewrite the statements stage-4 flagged (state.issues), then re-gate. Counter is
+    owned by bump_refine, so a binding that returns only the story is still safe."""
+    raise NotImplementedError("bind targeted rewrite over state.issues")
 
 
 def produce_artifacts(state: FactoryState) -> dict:
@@ -72,14 +83,22 @@ def eval_design(state: FactoryState) -> dict:
     return {"issues": gates.gate_design(state.solution_spec, state.diagnosis)}
 
 
-def eval_economics(state: FactoryState) -> dict:
-    model = state.value_story.impacts[0].money_model if (
-        state.value_story and state.value_story.impacts) else None
-    return {"issues": gates.gate_economics(model, state.target_market)}
+def eval_compose_stage(state: FactoryState) -> dict:
+    """Stage-4 gate as ONE node, so neither verdict can overwrite the other.
 
-
-def eval_coherency(state: FactoryState) -> dict:
-    return {"issues": gates.gate_coherency(state.value_story)}
+    `FactoryState.issues` has no reducer (last-write-wins), so two separate eval
+    nodes meant eval_coherency silently clobbered eval_economics' issues — defeating
+    the economics gate entirely. Here both gates run and their issues are concatenated.
+    Economics is checked over EVERY impact's money model, not just impacts[0]."""
+    story = state.value_story
+    issues: list[str] = []
+    if story and story.impacts:
+        for imp in story.impacts:
+            issues += gates.gate_economics(imp.money_model, state.target_market)
+    else:
+        issues += gates.gate_economics(None, state.target_market)
+    issues += gates.gate_coherency(story)
+    return {"issues": issues}
 
 
 def eval_produce(state: FactoryState) -> dict:
@@ -106,7 +125,7 @@ def route_after_compose(state: FactoryState) -> str:
     if _pass(state):
         return "produce_artifacts"
     if state.refine_count.get("compose", 0) < MAX_REFINE:
-        return "refine_story"
+        return "bump_refine"
     return "escalate"
 
 

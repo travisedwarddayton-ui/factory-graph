@@ -18,8 +18,14 @@ _TOO_HIGH = ["synergy", "leverage ai", "optimize operations", "streamline",
 _TOO_LOW = ["redis", "setnx", "mutex", "checkpointer", "pydantic", "langgraph",
             "postgres", "webhook", "ttl", "json schema", "api endpoint", "vector index"]
 MIN_FREQUENCY = 3
-# claims a title must back with a computed impact:
-_CLAIM_RE = re.compile(r"\b(double|triple|2x|3x|x2|x3|\d+\s*%|\d[\d,.]*\s*(?:k|€|eur|euros?))\b", re.I)
+# claims a title must back with a computed impact: multipliers, %, money, and
+# quantified time/volume ("10 hours a week", "5 calls a day", "30 minutes per visit").
+_CLAIM_RE = re.compile(
+    r"\b(double|triple|2x|3x|x2|x3"
+    r"|\d+\s*%"
+    r"|\d[\d,.]*\s*(?:k|€|eur|euros?)"
+    r"|\d+\s*(?:hours?|hrs?|minutes?|mins?|calls?|appointments?|bookings?|patients?|no[- ]?shows?))"
+    r"\b", re.I)
 
 
 def _source_independent(sources: list[str]) -> bool:
@@ -58,9 +64,12 @@ def gate_economics(model: MoneyModel | None, target_market: str = "EU") -> list[
         if not lev.sources:
             issues.append(f"QUANTIFY: lever '{lev.name}' uncited")
             continue
-        if not _source_independent(lev.sources):
-            issues.append(f"QUANTIFY: lever '{lev.name}' has no INDEPENDENT source "
-                          f"(every cite sells the cure)")
+        # Both signals must agree: the research node's explicit judgment AND the
+        # blocklist each get a veto (the blocklist is non-exhaustive, so it alone
+        # can't be trusted; the flag alone can't be either).
+        if not (lev.independent and _source_independent(lev.sources)):
+            issues.append(f"QUANTIFY: lever '{lev.name}' not independent "
+                          f"(needs research-node independent=True AND a non-interested source)")
         if lev.geography not in fit:
             issues.append(f"QUANTIFY: lever '{lev.name}' geography '{lev.geography}' "
                           f"does not fit target market {target_market}")
