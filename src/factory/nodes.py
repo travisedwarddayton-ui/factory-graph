@@ -44,8 +44,12 @@ def research_economics(state: FactoryState) -> dict:
 
 
 def compose_story(state: FactoryState) -> dict:
-    """Fill the PSI ValueStory; Impact qualified by the researched MoneyModel."""
-    raise NotImplementedError("bind value-story composer (pains+spec+economics → ValueStory)")
+    """COMPOSE = convergence of the three prior graphs into one PSI ValueStory.
+
+    diagnosis → Problem (grounded quotes), design → Solution, economics → Impact.
+    Copy/altitude come from the template on the graph (state.params.compose)."""
+    from .compose import build_value_story
+    return {"value_story": build_value_story(state)}
 
 
 def bump_refine(state: FactoryState) -> dict:

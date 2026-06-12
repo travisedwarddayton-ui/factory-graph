@@ -113,11 +113,29 @@ class DiagnoseParams(BaseModel):
     max_refine: int = 1
 
 
+class ComposeTemplate(BaseModel):
+    """COMPOSE template — authored copy stored on the graph. This is where altitude is
+    controlled: the capability is written once, clean (no jargon, no buzzwords), and
+    reused. Swap the template for a different brand/segment; the code stays put."""
+    title: str = "Could {clinic} double its onboarding? I read the reviews and ran the numbers"
+    title_claims_impact: str = "onboarding"     # title's claim traces to this computed impact
+    pain: str = "lose patients before the first visit because the front desk is unreliable"
+    cost_of_inaction: str = ("every ignored inquiry is a first visit — and the lifetime of care "
+                             "behind it — gone")
+    capability: str = ("answers every patient in seconds in their language, books real, held "
+                       "slots, and reminds them so they show up")
+    proof_beat: str = ("real slot reservation with locking; runs under EU health-data rules, "
+                       "nothing leaves Europe")
+    impact_metric: str = "onboarding rate (inquiry → booked → shown)"
+    impact_baseline: str = "leaking at every step"
+
+
 class FactoryParams(BaseModel):
     """All stage parameters, stored ON the factory graph so a new target = new data,
     not new code. This is the scale seam: swap params, rerun, get a new product."""
     diagnose: DiagnoseParams = Field(default_factory=DiagnoseParams)
     target: TargetProfile = Field(default_factory=TargetProfile)
+    compose: ComposeTemplate = Field(default_factory=ComposeTemplate)
 
 
 # --------------------------------------------------------------------------- #
@@ -172,6 +190,7 @@ class VideoSpec(BaseModel):
 class FactoryState(BaseModel):
     segment: str
     region: str = ""
+    client_name: str = ""            # the specific target (e.g. "Turó Park"); "" → anonymized
     target_market: str = "EU"        # drives the geography-fit gate
     source_ref: str = ""
 
