@@ -146,4 +146,10 @@ def gate_produce(videos: list[VideoSpec], client_name: str = "") -> list[str]:
         if v.cut == "public" and client_name and client_name.lower() in v.narration.lower():
             issues.append(f"PRODUCE: public cut names the client ('{client_name}') — "
                           f"named-public hybrid is forbidden")
+        # altitude: the education walk must not drift into implementation jargon
+        nl = v.narration.lower()
+        for w in _TOO_LOW:
+            if w in nl:
+                issues.append(f"PRODUCE: {v.cut} narration too low — jargon '{w}' (keep it at "
+                              f"capability+mechanism altitude)")
     return issues

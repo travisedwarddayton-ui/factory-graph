@@ -132,15 +132,32 @@ class ComposeTemplate(BaseModel):
 
 class ProduceTemplate(BaseModel):
     """PRODUCE render scaffold — narration beats stored on the graph. {placeholders}
-    are filled from the ValueStory. {invariant} is forced to the brand invariant line,
-    so every cut carries it (gate-safe)."""
+    are filled from the ValueStory + the design graph. {invariant} is forced to the
+    brand invariant line, so every cut carries it (gate-safe)."""
     cold_open: str = ("Could {clinic} double its onboarding with AI? I read its reviews and ran "
                       "the numbers. Honest answer up front: no — not double. But what's real is better.")
-    problem: str = ("The doctors are loved. The front desk isn't — in their own words: {quotes}. "
-                    "Every one is a patient who wanted to pay, and walked.")
-    solution: str = ("The fix, on paper: one AI front desk — it {capability}. It runs under EU "
-                     "health-data rules, nothing leaves Europe. And anything clinical goes straight "
-                     "to your team: {invariant}.")
+    problem: str = ("The doctors are loved. The front desk is where they lose patients — and the "
+                    "reviews show exactly how.")
+    # EDUCATION — the graph-as-storyboard. Walks the top pains as teach beats
+    # (their complaint → why it happens → the mechanism → the outcome). One per fixed pain.
+    education_intro: str = "Here's the fix on paper — one node per problem."
+    education_depth: int = 3        # walk the top-N pains by frequency (param, not code)
+    education_beats: dict[str, str] = Field(default_factory=lambda: {
+        "booking": ("Patients got the same slot — {quote}. That happens when a shared calendar lets "
+                    "two bookings grab one time. This holds the slot the moment it's offered, a real "
+                    "reservation, so a second patient can't take it."),
+        "communication": ("They wrote and heard nothing — {quote}. No human watches every channel in "
+                          "three languages at once. This answers in seconds, in their language, on every channel."),
+        "waiting_noshow": ("People waited or were never reminded — {quote}. Reminders are the one change "
+                          "the trials show cuts no-shows by about a third; this sends them automatically."),
+        "billing_refunds": ("Money turned into a fight — {quote}. Every price is quoted up front, and "
+                           "refund status is answered the moment they ask — no black hole."),
+        "staff_conduct": ("Reception set the wrong tone — {quote}. Every patient gets the same calm, "
+                         "instant handling, and real friction routes straight to a manager."),
+    })
+    education_fallback: str = "{quote} — this node handles it directly."
+    closing: str = ("It all runs under EU health-data rules — nothing leaves Europe — and anything "
+                    "clinical goes straight to your team: {invariant}.")
     impact: str = ("Same doctors, same demand — but the patients who used to leak away get caught: "
                    "{headline}.")
     cta_public: str = ("Built once, it runs in any clinic. If those reviews sound familiar, "

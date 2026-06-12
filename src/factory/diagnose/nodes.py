@@ -63,11 +63,21 @@ def aggregate(state: DiagnoseState) -> dict:
         idxs = [i for i, ls in enumerate(state.labels) if cat.id in ls]
         if len(idxs) < state.min_frequency:
             continue
-        members = sorted((state.reviews[i] for i in idxs),
-                         key=lambda r: (r.rating, len(r.text), r.text))
+        # evidence specificity: pick quotes that exemplify THIS pain — non-clinical for an
+        # operational cluster, matching the fewest other categories, then lowest rating, shortest.
+        def _spec_key(i: int):
+            labs = state.labels[i]
+            text = state.reviews[i].text.lower()
+            clinical_conflict = 1 if (cat.scope == "operational" and "clinical_quality" in labs) else 0
+            strength = sum(1 for k in cat.keywords if k in text)   # how strongly it matches THIS pain
+            r = state.reviews[i]
+            return (clinical_conflict, -strength, r.rating, len(r.text), r.text)
+
+        ordered = sorted(idxs, key=_spec_key)
         evidence = [Evidence(kind="review",
-                             content=(m.text[:160] + "…") if len(m.text) > 160 else m.text)
-                    for m in members[:3]]
+                             content=(state.reviews[i].text[:160] + "…")
+                             if len(state.reviews[i].text) > 160 else state.reviews[i].text)
+                    for i in ordered[:3]]
         clusters.append(PainCluster(id=cat.id, label=cat.label, frequency=len(idxs),
                                     severity=cat.severity, scope=cat.scope, evidence=evidence))
     matched = sum(1 for ls in state.labels if ls)
