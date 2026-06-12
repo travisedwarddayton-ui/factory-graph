@@ -28,6 +28,7 @@ def build_factory_graph(checkpointer=None):
     g.add_node("eval_design", nodes.eval_design)
     g.add_node("eval_economics", nodes.eval_economics)
     g.add_node("eval_coherency", nodes.eval_coherency)
+    g.add_node("eval_produce", nodes.eval_produce)
 
     g.add_edge(START, "diagnose")
 
@@ -54,8 +55,10 @@ def build_factory_graph(checkpointer=None):
     })
     g.add_edge("refine_story", "eval_economics")   # refine → re-gate
 
-    # 5. PRODUCE → done
-    g.add_edge("produce_artifacts", END)
+    # 5. PRODUCE → gate (pair + invariant lines) → done | escalate
+    g.add_edge("produce_artifacts", "eval_produce")
+    g.add_conditional_edges("eval_produce", nodes.route_after_produce,
+                            {"done": END, "escalate": "escalate"})
     g.add_edge("escalate", END)
 
     return g.compile(checkpointer=checkpointer)

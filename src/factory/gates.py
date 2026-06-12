@@ -1,20 +1,29 @@
 """The gates — pure functions over state that encode the quality bar.
 
-These are what replace the human reviewer: every gate returns a list of issues
-(empty == pass). The graph routes pass→next, fail→refine (bounded)→escalate.
+Amended after the Turó Park dry run (three new checks the dry run proved we needed):
+  1. QUANTIFY — source INDEPENDENCE per lever (≥1 source not selling the cure) + GEOGRAPHY fit.
+  2. QUANTIFY — the headline must be a COMPUTED output with provenance, never asserted.
+  3. COMPOSE — the title must TRACE: a numeric/multiplier claim needs a backing computed impact.
 """
 
 from __future__ import annotations
 
-from .state import GraphSpec, MoneyModel, PainCluster, ValueStory
+import re
 
-# Altitude heuristics (shared contract with the PSI framework).
+from .constants import GEOGRAPHY_FIT, INTERESTED_DOMAINS, INVARIANT_LINES
+from .state import GraphSpec, MoneyModel, PainCluster, ValueStory, VideoSpec
+
 _TOO_HIGH = ["synergy", "leverage ai", "optimize operations", "streamline",
              "cutting-edge", "revolutionize", "seamless", "next-gen", "best-in-class"]
 _TOO_LOW = ["redis", "setnx", "mutex", "checkpointer", "pydantic", "langgraph",
             "postgres", "webhook", "ttl", "json schema", "api endpoint", "vector index"]
+MIN_FREQUENCY = 3
+# claims a title must back with a computed impact:
+_CLAIM_RE = re.compile(r"\b(double|triple|2x|3x|x2|x3|\d+\s*%|\d[\d,.]*\s*(?:k|€|eur|euros?))\b", re.I)
 
-MIN_FREQUENCY = 3       # a pain must recur to count
+
+def _source_independent(sources: list[str]) -> bool:
+    return any(not any(d in s.lower() for d in INTERESTED_DOMAINS) for s in sources)
 
 
 def gate_diagnosis(clusters: list[PainCluster]) -> list[str]:
@@ -25,8 +34,7 @@ def gate_diagnosis(clusters: list[PainCluster]) -> list[str]:
         if not c.evidence:
             issues.append(f"DIAGNOSE: cluster '{c.id}' has no evidence (ungrounded)")
         if c.frequency < MIN_FREQUENCY:
-            issues.append(f"DIAGNOSE: cluster '{c.id}' below frequency floor "
-                          f"({c.frequency}<{MIN_FREQUENCY})")
+            issues.append(f"DIAGNOSE: cluster '{c.id}' below frequency floor")
     return issues
 
 
@@ -34,32 +42,44 @@ def gate_design(spec: GraphSpec | None, clusters: list[PainCluster]) -> list[str
     if spec is None:
         return ["DESIGN: no GraphSpec produced"]
     addressed = {n.addresses for n in spec.nodes if n.addresses}
-    return [f"DESIGN: pain '{c.id}' not addressed by any node (coverage gap)"
-            for c in clusters if c.id not in addressed]
+    return [f"DESIGN: pain '{c.id}' not addressed by any node" for c in clusters
+            if c.id not in addressed]
 
 
-def gate_economics(model: MoneyModel | None) -> list[str]:
-    """Every lever must be cited. No invented numbers."""
+def gate_economics(model: MoneyModel | None, target_market: str = "EU") -> list[str]:
+    """Cited + INDEPENDENT + geography-fit levers; headline COMPUTED with provenance."""
     if model is None:
         return ["QUANTIFY: no MoneyModel produced"]
     issues: list[str] = []
     if not model.levers:
         issues.append("QUANTIFY: MoneyModel has no levers")
+    fit = GEOGRAPHY_FIT.get(target_market, frozenset())
     for lev in model.levers:
-        if not lev.source.strip():
-            issues.append(f"QUANTIFY: lever '{lev.name}' has no source (uncited — forbidden)")
-    if model.annual_value_eur is None:
-        issues.append("QUANTIFY: annual_value_eur not computed")
+        if not lev.sources:
+            issues.append(f"QUANTIFY: lever '{lev.name}' uncited")
+            continue
+        if not _source_independent(lev.sources):
+            issues.append(f"QUANTIFY: lever '{lev.name}' has no INDEPENDENT source "
+                          f"(every cite sells the cure)")
+        if lev.geography not in fit:
+            issues.append(f"QUANTIFY: lever '{lev.name}' geography '{lev.geography}' "
+                          f"does not fit target market {target_market}")
+    # headline must be derived, not asserted
+    if model.annual_value_eur is not None or model.headline:
+        if not model.computed:
+            issues.append("QUANTIFY: headline asserted, not computed (set computed=True with a formula)")
+        if not model.headline_provenance:
+            issues.append("QUANTIFY: headline has no provenance (which levers it derives from)")
     return issues
 
 
 def gate_coherency(story: ValueStory | None) -> list[str]:
-    """PSI coherency (1:1 traceability + grounding) + altitude band."""
     if story is None:
         return ["COMPOSE: no ValueStory produced"]
     issues: list[str] = []
     pids = {p.id for p in story.problems}
     sids = {x.id for x in story.solutions}
+    iids = {i.id for i in story.impacts}
 
     for p in story.problems:
         if not p.evidence:
@@ -75,21 +95,41 @@ def gate_coherency(story: ValueStory | None) -> list[str]:
     for x in story.solutions:
         if x.id not in produced:
             issues.append(f"COMPOSE: solution '{x.id}' has no impact")
-    # impact economics must be real (gate_economics already ran, but enforce linkage)
     for i in story.impacts:
         if i.from_solution not in sids:
             issues.append(f"COMPOSE: impact '{i.id}' from unknown solution")
-        if i.money_model.annual_value_eur is None:
-            issues.append(f"COMPOSE: impact '{i.id}' not qualified by real economics")
+        if i.money_model.annual_value_eur is None and i.money_model.headline == "":
+            issues.append(f"COMPOSE: impact '{i.id}' not qualified by economics")
+
+    # NEW: the title must trace. A numeric/multiplier claim needs a backing computed impact.
+    if _CLAIM_RE.search(story.title):
+        if not story.title_claims_impact:
+            issues.append("COMPOSE: title makes a numeric/multiplier claim but traces to nothing "
+                          "(set title_claims_impact, or make the title qualitative)")
+        elif story.title_claims_impact not in iids:
+            issues.append(f"COMPOSE: title claims unknown impact '{story.title_claims_impact}'")
+        else:
+            mm = next(i.money_model for i in story.impacts if i.id == story.title_claims_impact)
+            if not mm.computed:
+                issues.append("COMPOSE: title's claim rests on an uncomputed headline")
 
     # altitude
     psi = " ".join([p.pain for p in story.problems]
                    + [x.capability for x in story.solutions]).lower()
-    for w in _TOO_HIGH:
-        if w in psi:
-            issues.append(f"ALTITUDE too high: '{w}'")
+    issues += [f"ALTITUDE too high: '{w}'" for w in _TOO_HIGH if w in psi]
     caps = " ".join(x.capability for x in story.solutions).lower()
-    for w in _TOO_LOW:
-        if w in caps:
-            issues.append(f"ALTITUDE too low: '{w}' in a capability")
+    issues += [f"ALTITUDE too low: '{w}' in a capability" for w in _TOO_LOW if w in caps]
+    return issues
+
+
+def gate_produce(videos: list[VideoSpec]) -> list[str]:
+    """PRODUCE must emit a private/public PAIR (never a hybrid) and carry the invariant lines."""
+    issues: list[str] = []
+    cuts = {v.cut for v in videos}
+    if cuts != {"private", "public"}:
+        issues.append(f"PRODUCE: expected a private+public pair, got {sorted(cuts) or 'none'}")
+    for v in videos:
+        for line in INVARIANT_LINES:
+            if line.lower() not in v.narration.lower():
+                issues.append(f"PRODUCE: {v.cut} cut missing invariant line: \"{line}\"")
     return issues

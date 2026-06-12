@@ -1,8 +1,14 @@
 """Factory metagraph state + the schemas each stage produces.
 
 One FactoryState flows through five stages. Each stage writes its typed artifact;
-each gate reads it. PSI ValueStory is the COMPOSE contract (shared with the
-video-creation framework); its Impact is qualified by a researched MoneyModel.
+each gate reads it. PSI ValueStory is the COMPOSE contract; its Impact is qualified
+by a researched MoneyModel whose headline is a COMPUTED output with provenance.
+
+Amended after the Turó Park dry run:
+- EconomicLever carries multiple sources + independence + geography + confidence.
+- MoneyModel.headline is computed (not asserted) and records its provenance.
+- ValueStory.title declares the impact it claims, so COMPOSE can check the title traces.
+- PRODUCE emits a private/public PAIR of VideoSpecs, never a hybrid.
 """
 
 from __future__ import annotations
@@ -33,24 +39,24 @@ class Mode(str, Enum):
 class PainCluster(BaseModel):
     id: str
     label: str
-    frequency: int                  # how many reviews hit this cluster
-    severity: str                   # low | medium | high
-    evidence: list[Evidence]        # REQUIRED — grounded, never asserted
+    frequency: int
+    severity: str
+    evidence: list[Evidence]
 
 
 # --------------------------------------------------------------------------- #
-# Stage 2 — DESIGN  (the emitted LangGraph)
+# Stage 2 — DESIGN
 # --------------------------------------------------------------------------- #
 class NodeSpec(BaseModel):
     name: str
-    role: str                       # what it does (capability-level)
-    addresses: str | None = None    # PainCluster.id it solves (coverage)
-    gate: str | None = None         # name of the gate guarding it, if any
+    role: str
+    addresses: str | None = None
+    gate: str | None = None
 
 
 class AdapterSpec(BaseModel):
     name: str
-    protocol: str                   # e.g. "CalendarAdapter"
+    protocol: str
 
 
 class GraphSpec(BaseModel):
@@ -61,26 +67,32 @@ class GraphSpec(BaseModel):
 
 
 # --------------------------------------------------------------------------- #
-# Stage 3 — QUANTIFY  (researched, cited economics)
+# Stage 3 — QUANTIFY  (researched, cited, INDEPENDENT, geography-fit)
 # --------------------------------------------------------------------------- #
 class EconomicLever(BaseModel):
-    name: str                       # e.g. "patient lifetime value"
+    name: str
     value: float
-    unit: str                       # "EUR" | "EUR/yr" | "%"
-    basis: str                      # how it enters the model
-    source: str                     # CITATION — required by the gate
-    confidence: str = "medium"      # low | medium | high
+    unit: str
+    basis: str
+    sources: list[str] = Field(default_factory=list)   # ≥1 required
+    independent: bool = False        # ≥1 source NOT selling the cure
+    geography: str = ""              # must fit the target market
+    confidence: str = "low"          # low | medium | high
 
 
 class MoneyModel(BaseModel):
-    formula: str                    # human-readable calc
+    formula: str
     assumptions: list[str] = Field(default_factory=list)
     levers: list[EconomicLever] = Field(default_factory=list)
     annual_value_eur: float | None = None
+    # headline must be COMPUTED from the levers/formula, never asserted:
+    headline: str = ""
+    headline_provenance: list[str] = Field(default_factory=list)   # lever names it derives from
+    computed: bool = False
 
 
 # --------------------------------------------------------------------------- #
-# Stage 4 — COMPOSE  (PSI value story; impact qualified by MoneyModel)
+# Stage 4 — COMPOSE  (PSI value story)
 # --------------------------------------------------------------------------- #
 class Problem(BaseModel):
     id: str
@@ -92,32 +104,34 @@ class Problem(BaseModel):
 
 class Solution(BaseModel):
     id: str
-    addresses: str                  # Problem.id
-    capability: str                 # altitude line
-    proof_beat: str                 # one technical layer, capped
+    addresses: str
+    capability: str
+    proof_beat: str
 
 
 class Impact(BaseModel):
     id: str
-    from_solution: str              # Solution.id
+    from_solution: str
     metric: str
     baseline: str
     target: str
-    money_model: MoneyModel         # real economics, not a hand-wave
+    money_model: MoneyModel
     mode: Mode = Mode.can
 
 
 class ValueStory(BaseModel):
     title: str
+    title_claims_impact: str = ""    # Impact.id the title's claim must trace to ("" == qualitative)
     problems: list[Problem] = Field(default_factory=list)
     solutions: list[Solution] = Field(default_factory=list)
     impacts: list[Impact] = Field(default_factory=list)
 
 
 # --------------------------------------------------------------------------- #
-# Stage 5 — PRODUCE
+# Stage 5 — PRODUCE  (private/public pair)
 # --------------------------------------------------------------------------- #
 class VideoSpec(BaseModel):
+    cut: str = "public"              # "private" (named, direct CTA) | "public" (anon, segment CTA)
     narration: str = ""
     underlord_prompt: str = ""
     composition: dict[str, Any] = Field(default_factory=dict)
@@ -127,21 +141,19 @@ class VideoSpec(BaseModel):
 # The flowing state
 # --------------------------------------------------------------------------- #
 class FactoryState(BaseModel):
-    # inputs
     segment: str
     region: str = ""
-    source_ref: str = ""            # reviews path / config
+    target_market: str = "EU"        # drives the geography-fit gate
+    source_ref: str = ""
 
-    # stage outputs
     diagnosis: list[PainCluster] = Field(default_factory=list)
     solution_spec: GraphSpec | None = None
     value_story: ValueStory | None = None
-    video: VideoSpec | None = None
+    videos: list[VideoSpec] = Field(default_factory=list)   # private + public
     one_pager: str = ""
 
-    # control
     refine_count: dict[str, int] = Field(default_factory=dict)
     issues: list[str] = Field(default_factory=list)
-    status: str = "running"         # running | done | escalated
+    status: str = "running"
     escalation_reason: str = ""
     audit: list[str] = Field(default_factory=list)

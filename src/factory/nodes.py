@@ -47,8 +47,12 @@ def refine_story(state: FactoryState) -> dict:
 
 
 def produce_artifacts(state: FactoryState) -> dict:
-    """Gate-passed ValueStory → VideoSpec (narration + Underlord prompt + composition) + one-pager."""
-    raise NotImplementedError("bind renderer (ValueStory → VideoSpec + one_pager)")
+    """Gate-passed ValueStory → a PRIVATE + PUBLIC pair of VideoSpecs + one-pager.
+
+    Private cut: keeps the clinic name, swaps CTA to a direct proposal.
+    Public cut: strips the name from title/screen, keeps the segment CTA.
+    Both must carry the INVARIANT_LINES (enforced by gate_produce)."""
+    raise NotImplementedError("bind renderer (ValueStory → [private, public] VideoSpecs + one_pager)")
 
 
 def escalate(state: FactoryState) -> dict:
@@ -71,11 +75,15 @@ def eval_design(state: FactoryState) -> dict:
 def eval_economics(state: FactoryState) -> dict:
     model = state.value_story.impacts[0].money_model if (
         state.value_story and state.value_story.impacts) else None
-    return {"issues": gates.gate_economics(model)}
+    return {"issues": gates.gate_economics(model, state.target_market)}
 
 
 def eval_coherency(state: FactoryState) -> dict:
     return {"issues": gates.gate_coherency(state.value_story)}
+
+
+def eval_produce(state: FactoryState) -> dict:
+    return {"issues": gates.gate_produce(state.videos)}
 
 
 # --------------------------------------------------------------------------- #
@@ -100,3 +108,8 @@ def route_after_compose(state: FactoryState) -> str:
     if state.refine_count.get("compose", 0) < MAX_REFINE:
         return "refine_story"
     return "escalate"
+
+
+def route_after_produce(state: FactoryState) -> str:
+    """Produce gate: the pair + invariant lines must be present."""
+    return "done" if _pass(state) else "escalate"
