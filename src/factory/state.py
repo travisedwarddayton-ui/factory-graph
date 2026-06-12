@@ -42,6 +42,7 @@ class PainCluster(BaseModel):
     frequency: int
     severity: str
     evidence: list[Evidence]
+    scope: str = "operational"   # operational (front-desk, our lane) | clinical (escalate)
 
 
 # --------------------------------------------------------------------------- #
