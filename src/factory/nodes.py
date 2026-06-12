@@ -22,8 +22,13 @@ def diagnose(state: FactoryState) -> dict:
 
 
 def design_solution(state: FactoryState) -> dict:
-    """PainClusters → GraphSpec (the emitted LangGraph). Then codegen scaffolds the repo."""
-    raise NotImplementedError("bind solution-graph designer (pains → GraphSpec) + codegen")
+    """PainClusters → GraphSpec (the emitted LangGraph), including EVERY diagnostic.
+
+    Deterministic mapping (see factory.design.build_spec): operational cluster →
+    capability node, clinical cluster → escalation node, unknown → fallback; a final
+    pass guarantees no cluster is left uncovered. Codegen (later) scaffolds the repo."""
+    from .design import build_spec
+    return {"solution_spec": build_spec(state.diagnosis, state.segment)}
 
 
 def research_economics(state: FactoryState) -> dict:
