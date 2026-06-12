@@ -130,12 +130,33 @@ class ComposeTemplate(BaseModel):
     impact_baseline: str = "leaking at every step"
 
 
+class ProduceTemplate(BaseModel):
+    """PRODUCE render scaffold — narration beats stored on the graph. {placeholders}
+    are filled from the ValueStory. {invariant} is forced to the brand invariant line,
+    so every cut carries it (gate-safe)."""
+    cold_open: str = ("Could {clinic} double its onboarding with AI? I read its reviews and ran "
+                      "the numbers. Honest answer up front: no — not double. But what's real is better.")
+    problem: str = ("The doctors are loved. The front desk isn't — in their own words: {quotes}. "
+                    "Every one is a patient who wanted to pay, and walked.")
+    solution: str = ("The fix, on paper: one AI front desk — it {capability}. It runs under EU "
+                     "health-data rules, nothing leaves Europe. And anything clinical goes straight "
+                     "to your team: {invariant}.")
+    impact: str = ("Same doctors, same demand — but the patients who used to leak away get caught: "
+                   "{headline}.")
+    cta_public: str = ("Built once, it runs in any clinic. If those reviews sound familiar, "
+                       "the link's below.")
+    cta_private: str = ("This one's built for you, {clinic} — your reviews, your languages. "
+                        "If you want it, it's yours; here's my direct line.")
+    anonymized_clinic: str = "a private clinic in Barcelona"   # public cut NEVER names the target
+
+
 class FactoryParams(BaseModel):
     """All stage parameters, stored ON the factory graph so a new target = new data,
     not new code. This is the scale seam: swap params, rerun, get a new product."""
     diagnose: DiagnoseParams = Field(default_factory=DiagnoseParams)
     target: TargetProfile = Field(default_factory=TargetProfile)
     compose: ComposeTemplate = Field(default_factory=ComposeTemplate)
+    produce: ProduceTemplate = Field(default_factory=ProduceTemplate)
 
 
 # --------------------------------------------------------------------------- #

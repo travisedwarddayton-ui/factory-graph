@@ -131,8 +131,10 @@ def gate_coherency(story: ValueStory | None) -> list[str]:
     return issues
 
 
-def gate_produce(videos: list[VideoSpec]) -> list[str]:
-    """PRODUCE must emit a private/public PAIR (never a hybrid) and carry the invariant lines."""
+def gate_produce(videos: list[VideoSpec], client_name: str = "") -> list[str]:
+    """PRODUCE must emit a private/public PAIR (never a hybrid) and carry the invariant
+    lines. The PUBLIC cut must NOT name the client — that's the named-public hybrid we
+    forbid; anonymization belongs only in the public cut."""
     issues: list[str] = []
     cuts = {v.cut for v in videos}
     if cuts != {"private", "public"}:
@@ -141,4 +143,7 @@ def gate_produce(videos: list[VideoSpec]) -> list[str]:
         for line in INVARIANT_LINES:
             if line.lower() not in v.narration.lower():
                 issues.append(f"PRODUCE: {v.cut} cut missing invariant line: \"{line}\"")
+        if v.cut == "public" and client_name and client_name.lower() in v.narration.lower():
+            issues.append(f"PRODUCE: public cut names the client ('{client_name}') — "
+                          f"named-public hybrid is forbidden")
     return issues

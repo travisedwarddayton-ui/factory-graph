@@ -17,8 +17,19 @@ MAX_REFINE = 2          # bounded refine before escalation
 # Stages (generate)
 # --------------------------------------------------------------------------- #
 def diagnose(state: FactoryState) -> dict:
-    """Reviews → grounded PainClusters. Binds: review ingest + clustering (local model)."""
-    raise NotImplementedError("bind review-intelligence diagnosis (ingest → cluster → ground)")
+    """Reviews → grounded PainClusters, via the DIAGNOSE sub-graph (step 1).
+
+    Loads the complaint corpus from state.source_ref and runs the sub-graph with this
+    run's diagnose params (carried on the graph). Idempotent (deterministic + hashed)."""
+    from .diagnose import build_diagnose_graph, load_complaints
+    p = state.params.diagnose
+    out = build_diagnose_graph().invoke({
+        "source_ref": state.source_ref,
+        "reviews": load_complaints(state.source_ref),
+        "min_frequency": p.min_frequency, "coverage_floor": p.coverage_floor,
+        "max_refine": p.max_refine,
+    })
+    return {"diagnosis": out["clusters"]}
 
 
 def design_solution(state: FactoryState) -> dict:
@@ -76,7 +87,8 @@ def produce_artifacts(state: FactoryState) -> dict:
     Private cut: keeps the clinic name, swaps CTA to a direct proposal.
     Public cut: strips the name from title/screen, keeps the segment CTA.
     Both must carry the INVARIANT_LINES (enforced by gate_produce)."""
-    raise NotImplementedError("bind renderer (ValueStory → [private, public] VideoSpecs + one_pager)")
+    from .produce import build_videos
+    return {"videos": build_videos(state), "status": "done"}
 
 
 def escalate(state: FactoryState) -> dict:
@@ -115,7 +127,7 @@ def eval_compose_stage(state: FactoryState) -> dict:
 
 
 def eval_produce(state: FactoryState) -> dict:
-    return {"issues": gates.gate_produce(state.videos)}
+    return {"issues": gates.gate_produce(state.videos, state.client_name)}
 
 
 # --------------------------------------------------------------------------- #
