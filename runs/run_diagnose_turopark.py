@@ -10,7 +10,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 
-from factory.diagnose import build_diagnose_graph  # noqa: E402
+from factory.diagnose import build_diagnose_graph, clinic_frontdesk  # noqa: E402
 
 REVIEWS = "/mnt/projects/dev/turopark-reviews/reviews.json"
 _OWNER_HINTS = ("feedback@turoparkclin", "turoparkclin", "we are sorry to hear",
@@ -48,7 +48,7 @@ def main() -> None:
     print(f"loaded {len(complaints)} complaints (rating<=3, owner-replies removed) from 414 reviews\n")
 
     graph = build_diagnose_graph()
-    inp = {"source_ref": REVIEWS, "reviews": complaints}
+    inp = {"source_ref": REVIEWS, "reviews": complaints, "config": clinic_frontdesk()}
     r1 = graph.invoke(inp)
 
     print(f"content_hash: {r1['content_hash']}   coverage: {r1['coverage']}")

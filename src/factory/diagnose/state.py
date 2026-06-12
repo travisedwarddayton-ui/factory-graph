@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
-from ..state import PainCluster
+from ..state import DiagnoseConfig, PainCluster
 
 
 class Review(BaseModel):
@@ -21,10 +21,9 @@ class DiagnoseState(BaseModel):
     source_ref: str = ""
     content_hash: str = ""               # sha256 of the complaint corpus — idempotency key
     reviews: list[Review] = Field(default_factory=list)   # filtered complaints
-    # parameters carried on the graph (set per target by the factory's diagnose node):
-    min_frequency: int = 3
-    coverage_floor: float = 0.60
-    max_refine: int = 1
+    # per-segment CONTENT loaded by the caller (taxonomy + hints + thresholds). The nodes
+    # are invariant; everything segment-specific is here:
+    config: DiagnoseConfig = Field(default_factory=DiagnoseConfig)
     # working state:
     labels: list[list[str]] = Field(default_factory=list) # category ids per review (aligned)
     clusters: list[PainCluster] = Field(default_factory=list)

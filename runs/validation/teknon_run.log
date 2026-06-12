@@ -1,0 +1,51 @@
+loaded 630 reviews → 460 complaints
+  [run ] diagnosis …
+  DIAGNOSE: 8 pains, coverage 0.507, gate clean
+  [run ] architecture …
+  DESIGN: 7 elements, gate clean
+  [run ] quant …
+
+===== TEKNON VALIDATION OUTPUT =====
+PAINS (derived from Teknon's own reviews):
+  - [addressable] Systemic failures in digital access and appointment management (freq=73)
+  - [addressable] Excessive and unexplained wait times with no updates (freq=57)
+  - [addressable] Unprofessional conduct and poor staff behavior (freq=33)
+  - [addressable] Critical staffing shortages and operational inefficiencies (freq=30)
+  - [addressable] Poor facility hygiene, maintenance, and basic care conditions (freq=30)
+  - [addressable] Inadequate communication, follow-up, and information access (freq=18)
+  - [addressable] Unjustified and opaque billing practices (freq=18)
+  - [addressable] Lack of language and cultural competence in care delivery (freq=9)
+
+DESIGN components (pain-driven):
+  • Appointment Scheduling and Notification Engine  → ['Systemic failures in digital access and appointment management', 'Excessive and unexplained wait times with no updates', 'Inadequate communication, follow-up, and information access']
+      Automatically processes appointment requests, reschedules due to system failures, and sends real-time updates via SMS and email us
+  • Distributed Patient Care Coordination System  → ['Systemic failures in digital access and appointment management', 'Critical staffing shortages and operational inefficiencies', 'Excessive and unexplained wait times with no updates']
+      Replicates patient data and task assignments across multiple geographically distributed servers with load balancing to maintain co
+  • Standardized Clinical Interface and Documentation Portal  → ['Inadequate communication, follow-up, and information access', 'Unjustified and opaque billing practices', 'Lack of language and cultural competence in care delivery']
+      Enforces consistent data formats and API contracts across all care delivery systems, ensuring that test results, treatment plans, 
+  • Multilingual Care Access and Interpreter Integration Service  → ['Lack of language and cultural competence in care delivery']
+      Automatically detects patient language preferences and routes requests to certified interpreters via a standardized API, ensuring 
+  • Transparent Billing and Insurance Verification Gateway  → ['Unjustified and opaque billing practices']
+      Uses standardized interfaces to pull real-time insurance eligibility and coverage data, displays itemized charges with clear expla
+  • Staff Conduct and Feedback Monitoring System  → ['Unprofessional conduct and poor staff behavior']
+      Collects and analyzes patient feedback and incident reports in real time, triggers alerts for repeated complaints of unprofessiona
+  • Facility Condition and Supply Status Tracker  → ['Poor facility hygiene, maintenance, and basic care conditions']
+      Integrates sensor data and staff reports into a shared dashboard that displays real-time status of hygiene, equipment, and supply 
+
+QUANTIFY: net recoverable €1,377,569 | gate flags
+
+NARRATIVE:
+ TITLE: Centro Médico Teknon: Restoring Trust with Real-Time Appointment Resilience and Accountability
+ HOOK : When digital failures and staff behavior eroded patient trust, Centro Médico Teknon used AI to recover €1,378K in patient access and satisfaction.
+  • Systemic failures in digital access and appointment management (€379,319): Persistent breakdowns in online booking and communication were resolved by automating appointment processing and rescheduling with message queues, ensuring real-time updates via SMS and email even during peak load, preventing data loss and restoring access.
+      quote: "I've been trying to book an appointment both by calling all their numbers and by"
+  • Excessive and unexplained wait times with no updates (€296,181): Prolonged delays without communication were eliminated by automating appointment rescheduling and sending real-time updates through message queues, maintaining timely access during outages and reducing patient frustration.
+      quote: "Wait 3 hours for a consultation for 200€ and still not get it."
+  • Unprofessional conduct and poor staff behavior (€171,473): Recurring complaints of unprofessionalism were addressed by analyzing patient feedback in real time, triggering alerts for repeated incidents, and routing them to supervisors for immediate intervention, improving accountability and care quality.
+      quote: "The reception lady was very rude with us, disrespecting our situation and making"
+ CTA  : See how AI-driven accountability and resilient systems restored trust and recovered €1,378K in patient access at Centro Médico Teknon. — the AI knows exactly where its job ends and the human's begins
+ flags: ['COMPOSE QA: passed all grounding checks (attempt 1)']
+ hard grounding: ALL TRUE
+
+LEAKAGE CHECK: 'turó'/'turo' present? False | invariant: the AI knows exactly where its job ends and the human's begins
+OUTPUT: /mnt/projects/dev/factory-graph/runs/validation/teknon_narrative.json

@@ -1,0 +1,906 @@
+{
+  "asrs": [
+    "Unprofessional staff behavior",
+    "Long wait times",
+    "Poor appointment management",
+    "Refund and payment processing failures",
+    "Misleading or hidden pricing",
+    "Lack of communication and follow-up",
+    "Misleading online booking and testing logistics",
+    "Delayed test results",
+    "Misleading appointments",
+    "Overpriced services",
+    "Lack of transparency in pricing and policies",
+    "Failure to deliver promised services",
+    "Unresponsive customer service",
+    "Inconsistent treatment coordination and workflow",
+    "Misleading insurance and billing practices"
+  ],
+  "scenarios": [
+    {
+      "driver": "Unprofessional staff behavior",
+      "quality": "Professionalism",
+      "source": "Patient feedback",
+      "stimulus": "Interaction with receptionist or front-desk staff",
+      "artifact": "Rude or dismissive verbal and non-verbal communication",
+      "environment": "Clinic front desk during appointment check-in",
+      "response": "Patient feels disrespected and anxious",
+      "response_measure": "Patient expresses dissatisfaction in review or discontinues care"
+    },
+    {
+      "driver": "Unprofessional staff behavior",
+      "quality": "Empathy",
+      "source": "Patient feedback",
+      "stimulus": "Staff ignoring patient's concerns or medical history",
+      "artifact": "Lack of active listening or emotional validation",
+      "environment": "Patient consultation room",
+      "response": "Patient feels unheard and devalued",
+      "response_measure": "Patient reports low satisfaction or avoids future visits"
+    },
+    {
+      "driver": "Long wait times",
+      "quality": "Timeliness",
+      "source": "Patient feedback",
+      "stimulus": "Scheduled appointment arrival",
+      "artifact": "No communication about delays or estimated wait duration",
+      "environment": "Waiting area",
+      "response": "Patient becomes frustrated and anxious",
+      "response_measure": "Patient rates service poorly or leaves without care"
+    },
+    {
+      "driver": "Long wait times",
+      "quality": "Reliability",
+      "source": "Patient feedback",
+      "stimulus": "Expectation of on-time service based on appointment confirmation",
+      "artifact": "Actual wait time exceeding 30 minutes without explanation",
+      "environment": "Clinic waiting room",
+      "response": "Patient loses trust in clinic’s scheduling accuracy",
+      "response_measure": "Patient cancels future appointments or switches providers"
+    },
+    {
+      "driver": "Poor appointment management",
+      "quality": "Scheduling Accuracy",
+      "source": "Patient feedback",
+      "stimulus": "Appointment confirmation received via email or app",
+      "artifact": "Double-booking or last-minute cancellation without notice",
+      "environment": "Digital booking system and clinic scheduling software",
+      "response": "Patient arrives to find no available provider",
+      "response_measure": "Patient reports wasted travel time and reschedules"
+    },
+    {
+      "driver": "Poor appointment management",
+      "quality": "Consistency",
+      "source": "Patient feedback",
+      "stimulus": "Patient arrives at scheduled time",
+      "artifact": "Provider is late or unavailable due to poor coordination",
+      "environment": "Clinic examination room",
+      "response": "Patient experiences disruption to daily schedule",
+      "response_measure": "Patient expresses frustration in online review"
+    },
+    {
+      "driver": "Refund and payment processing failures",
+      "quality": "Financial Integrity",
+      "source": "Patient feedback",
+      "stimulus": "Cancellation of appointment with request for refund",
+      "artifact": "Refund not processed despite multiple follow-ups and provided card details",
+      "environment": "Front desk or online payment portal",
+      "response": "Patient feels cheated and distrustful",
+      "response_measure": "Patient files complaint with financial institution or regulatory body"
+    },
+    {
+      "driver": "Refund and payment processing failures",
+      "quality": "Accountability",
+      "source": "Patient feedback",
+      "stimulus": "Overpayment detected after service",
+      "artifact": "No automated or manual refund process initiated",
+      "environment": "Billing department or digital payment system",
+      "response": "Patient feels financially vulnerable",
+      "response_measure": "Patient shares negative experience on social media or review platforms"
+    },
+    {
+      "driver": "Misleading or hidden pricing",
+      "quality": "Transparency",
+      "source": "Patient feedback",
+      "stimulus": "Request for cost estimate before service",
+      "artifact": "No upfront pricing provided; surprise charges at checkout",
+      "environment": "Clinic billing desk or online portal",
+      "response": "Patient feels deceived and financially strained",
+      "response_measure": "Patient avoids future services or files a formal complaint"
+    },
+    {
+      "driver": "Misleading or hidden pricing",
+      "quality": "Honesty",
+      "source": "Patient feedback",
+      "stimulus": "Online advertisement of low-cost service",
+      "artifact": "Final bill significantly exceeds advertised price",
+      "environment": "Digital marketing content and in-clinic billing",
+      "response": "Patient feels misled and distrusts clinic branding",
+      "response_measure": "Patient shares experience on public forums or review sites"
+    },
+    {
+      "driver": "Lack of communication and follow-up",
+      "quality": "Responsiveness",
+      "source": "Patient feedback",
+      "stimulus": "Patient sends message via WhatsApp or email",
+      "artifact": "No response received within 24–48 hours",
+      "environment": "Digital communication channels (WhatsApp, email)",
+      "response": "Patient feels ignored and anxious",
+      "response_measure": "Patient discontinues communication and seeks care elsewhere"
+    },
+    {
+      "driver": "Lack of communication and follow-up",
+      "quality": "Reliability",
+      "source": "Patient feedback",
+      "stimulus": "Post-appointment follow-up expected",
+      "artifact": "No call or message confirming recovery or next steps",
+      "environment": "Post-care communication system",
+      "response": "Patient feels abandoned and uncertain",
+      "response_measure": "Patient reports non-compliance with treatment plan"
+    },
+    {
+      "driver": "Misleading online booking and testing logistics",
+      "quality": "Accuracy",
+      "source": "Patient feedback",
+      "stimulus": "Booking confirmation received for a specific time slot",
+      "artifact": "Patient directed to stand in long queues at external lab without prior notice",
+      "environment": "Online booking platform and external testing facility",
+      "response": "Patient feels misled and inconvenienced",
+      "response_measure": "Patient cancels future bookings and shares negative feedback"
+    },
+    {
+      "driver": "Misleading online booking and testing logistics",
+      "quality": "Clarity",
+      "source": "Patient feedback",
+      "stimulus": "Patient arrives at clinic with booking confirmation",
+      "artifact": "No actual appointment scheduled; treated as walk-in",
+      "environment": "Clinic reception and external lab queue",
+      "response": "Patient experiences confusion and frustration",
+      "response_measure": "Patient rates service poorly and avoids future use"
+    },
+    {
+      "driver": "Delayed test results",
+      "quality": "Timeliness",
+      "source": "Patient feedback",
+      "stimulus": "Test ordered with advertised 15-minute result time",
+      "artifact": "Actual result delivery takes 16 days",
+      "environment": "Lab processing system and patient notification channel",
+      "response": "Patient feels anxious and distrustful",
+      "response_measure": "Patient reports dissatisfaction and seeks second opinion"
+    },
+    {
+      "driver": "Delayed test results",
+      "quality": "Reliability",
+      "source": "Patient feedback",
+      "stimulus": "Patient expects timely results for treatment decisions",
+      "artifact": "No update or estimated delivery time provided",
+      "environment": "Digital patient portal and lab system",
+      "response": "Patient loses confidence in clinic’s operational efficiency",
+      "response_measure": "Patient discontinues care or switches providers"
+    },
+    {
+      "driver": "Misleading appointments",
+      "quality": "Honesty",
+      "source": "Patient feedback",
+      "stimulus": "Online booking system shows confirmed appointment",
+      "artifact": "Patient is treated as walk-in and forced to queue",
+      "environment": "Online booking interface and clinic waiting area",
+      "response": "Patient feels deceived and disrespected",
+      "response_measure": "Patient shares negative experience on public platforms"
+    },
+    {
+      "driver": "Misleading appointments",
+      "quality": "Consistency",
+      "source": "Patient feedback",
+      "stimulus": "Patient arrives at scheduled time with confirmation",
+      "artifact": "No provider available; patient must wait or reschedule",
+      "environment": "Clinic appointment system and physical waiting area",
+      "response": "Patient experiences frustration and wasted time",
+      "response_measure": "Patient reports low satisfaction and avoids future appointments"
+    },
+    {
+      "driver": "Overpriced services",
+      "quality": "Fairness",
+      "source": "Patient feedback",
+      "stimulus": "Comparison of clinic pricing to other providers",
+      "artifact": "Consultation and treatment fees significantly higher than market rate",
+      "environment": "Clinic pricing list and billing system",
+      "response": "Patient feels exploited and financially burdened",
+      "response_measure": "Patient seeks care elsewhere or files a complaint"
+    },
+    {
+      "driver": "Overpriced services",
+      "quality": "Value",
+      "source": "Patient feedback",
+      "stimulus": "Patient receives service and compares cost to perceived benefit",
+      "artifact": "High cost relative to quality of care delivered",
+      "environment": "Clinic consultation room and billing department",
+      "response": "Patient feels the service was not worth the price",
+      "response_measure": "Patient rates service poorly and avoids future visits"
+    },
+    {
+      "driver": "Lack of transparency in pricing and policies",
+      "quality": "Clarity",
+      "source": "Patient feedback",
+      "stimulus": "Patient seeks information before service",
+      "artifact": "No clear explanation of costs, coverage, or policy terms",
+      "environment": "Clinic website, brochure, or front desk",
+      "response": "Patient feels confused and anxious",
+      "response_measure": "Patient cancels appointment or seeks alternative provider"
+    },
+    {
+      "driver": "Lack of transparency in pricing and policies",
+      "quality": "Trust",
+      "source": "Patient feedback",
+      "stimulus": "Patient is informed of charges after service",
+      "artifact": "Hidden fees or unclear policy terms applied",
+      "environment": "Billing department and patient communication",
+      "response": "Patient feels misled and distrustful",
+      "response_measure": "Patient files a formal complaint or shares negative feedback"
+    },
+    {
+      "driver": "Failure to deliver promised services",
+      "quality": "Reliability",
+      "source": "Patient feedback",
+      "stimulus": "Patient books online consultation expecting full evaluation",
+      "artifact": "Only receives Paracetamol prescription without examination",
+      "environment": "Online consultation platform and digital care delivery",
+      "response": "Patient feels cheated and dissatisfied",
+      "response_measure": "Patient reports service failure and discontinues use"
+    },
+    {
+      "driver": "Failure to deliver promised services",
+      "quality": "Integrity",
+      "source": "Patient feedback",
+      "stimulus": "Patient pays for service expecting full delivery",
+      "artifact": "Service not rendered or significantly under-delivered",
+      "environment": "Digital or in-person service delivery",
+      "response": "Patient feels violated and loses trust",
+      "response_measure": "Patient shares experience publicly and avoids future engagement"
+    },
+    {
+      "driver": "Unresponsive customer service",
+      "quality": "Responsiveness",
+      "source": "Patient feedback",
+      "stimulus": "Patient contacts support via email or phone",
+      "artifact": "No response after 48 hours or multiple attempts",
+      "environment": "Customer service email inbox and phone system",
+      "response": "Patient feels ignored and helpless",
+      "response_measure": "Patient discontinues communication and seeks alternative support"
+    },
+    {
+      "driver": "Unresponsive customer service",
+      "quality": "Accessibility",
+      "source": "Patient feedback",
+      "stimulus": "Patient needs urgent assistance",
+      "artifact": "No callback or resolution despite repeated contact",
+      "environment": "Customer service hotline and digital support channels",
+      "response": "Patient experiences increased stress and anxiety",
+      "response_measure": "Patient files a formal complaint or switches providers"
+    },
+    {
+      "driver": "Inconsistent treatment coordination and workflow",
+      "quality": "Coordination",
+      "source": "Patient feedback",
+      "stimulus": "Patient referred between multiple staff members",
+      "artifact": "No clear handoff or shared care plan",
+      "environment": "Clinic workflow and internal communication system",
+      "response": "Patient experiences confusion and repeated appointments",
+      "response_measure": "Patient reports increased time and cost burden"
+    },
+    {
+      "driver": "Inconsistent treatment coordination and workflow",
+      "quality": "Efficiency",
+      "source": "Patient feedback",
+      "stimulus": "Patient seeks follow-up care",
+      "artifact": "Multiple appointments required due to poor coordination",
+      "environment": "Clinic scheduling and care delivery system",
+      "response": "Patient feels burdened and frustrated",
+      "response_measure": "Patient reports high number of appointments and dissatisfaction"
+    },
+    {
+      "driver": "Misleading insurance and billing practices",
+      "quality": "Honesty",
+      "source": "Patient feedback",
+      "stimulus": "Patient is told insurance is accepted",
+      "artifact": "Clinic requires upfront payment and does not guarantee reimbursement",
+      "environment": "Insurance verification system and billing desk",
+      "response": "Patient incurs financial loss and feels deceived",
+      "response_measure": "Patient files insurance dispute or shares negative experience"
+    },
+    {
+      "driver": "Misleading insurance and billing practices",
+      "quality": "Transparency",
+      "source": "Patient feedback",
+      "stimulus": "Patient is informed of insurance coverage during booking",
+      "artifact": "No clear explanation of out-of-pocket costs or billing responsibility",
+      "environment": "Clinic website and front desk",
+      "response": "Patient feels misled and financially vulnerable",
+      "response_measure": "Patient reports billing confusion and discontinues care"
+    }
+  ],
+  "drivers": [
+    {
+      "pain": "Delayed test results",
+      "business_value": "high",
+      "arch_impact": "high",
+      "rank": 1
+    },
+    {
+      "pain": "Failure to deliver promised services",
+      "business_value": "high",
+      "arch_impact": "high",
+      "rank": 2
+    },
+    {
+      "pain": "Inconsistent treatment coordination and workflow",
+      "business_value": "high",
+      "arch_impact": "high",
+      "rank": 3
+    },
+    {
+      "pain": "Lack of communication and follow-up",
+      "business_value": "high",
+      "arch_impact": "medium",
+      "rank": 4
+    },
+    {
+      "pain": "Misleading appointments",
+      "business_value": "high",
+      "arch_impact": "medium",
+      "rank": 5
+    },
+    {
+      "pain": "Misleading online booking and testing logistics",
+      "business_value": "high",
+      "arch_impact": "medium",
+      "rank": 6
+    },
+    {
+      "pain": "Lack of transparency in pricing and policies",
+      "business_value": "medium",
+      "arch_impact": "high",
+      "rank": 7
+    },
+    {
+      "pain": "Misleading or hidden pricing",
+      "business_value": "medium",
+      "arch_impact": "high",
+      "rank": 8
+    },
+    {
+      "pain": "Overpriced services",
+      "business_value": "medium",
+      "arch_impact": "medium",
+      "rank": 9
+    },
+    {
+      "pain": "Poor appointment management",
+      "business_value": "medium",
+      "arch_impact": "medium",
+      "rank": 10
+    },
+    {
+      "pain": "Long wait times",
+      "business_value": "medium",
+      "arch_impact": "medium",
+      "rank": 11
+    },
+    {
+      "pain": "Refund and payment processing failures",
+      "business_value": "medium",
+      "arch_impact": "medium",
+      "rank": 12
+    },
+    {
+      "pain": "Unprofessional staff behavior",
+      "business_value": "low",
+      "arch_impact": "medium",
+      "rank": 13
+    },
+    {
+      "pain": "Unresponsive customer service",
+      "business_value": "low",
+      "arch_impact": "medium",
+      "rank": 14
+    },
+    {
+      "pain": "Misleading insurance and billing practices",
+      "business_value": "low",
+      "arch_impact": "high",
+      "rank": 15
+    }
+  ],
+  "primary_qas": [
+    "Timeliness",
+    "Reliability",
+    "Integrity",
+    "Coordination",
+    "Efficiency"
+  ],
+  "tactics": [
+    {
+      "quality": "Timeliness",
+      "name": "Deadline-Driven Scheduling",
+      "rationale": "This tactic ensures that critical tasks are scheduled and executed within strict time constraints, using priority-based scheduling algorithms to meet real-time deadlines. It is essential for systems where timely response is critical, such as in control systems or real-time data processing."
+    },
+    {
+      "quality": "Reliability",
+      "name": "Fault Tolerance through Redundancy",
+      "rationale": "By incorporating redundant components or data paths, the system can continue to operate correctly even if a component fails. This increases system availability and resilience, which is crucial for mission-critical applications where downtime is unacceptable."
+    },
+    {
+      "quality": "Integrity",
+      "name": "Data Validation and Cryptographic Signing",
+      "rationale": "This tactic enforces data integrity by validating inputs and using cryptographic techniques (e.g., digital signatures, hash functions) to detect unauthorized modifications. It ensures that data remains accurate and trustworthy throughout its lifecycle."
+    },
+    {
+      "quality": "Coordination",
+      "name": "Message-Based Communication with Synchronization",
+      "rationale": "Using asynchronous messaging with coordination mechanisms (e.g., distributed locks, consensus protocols) ensures that components can communicate and synchronize state without tight coupling. This supports consistent behavior across distributed components and prevents race conditions."
+    },
+    {
+      "quality": "Efficiency",
+      "name": "Resource Pooling and Caching",
+      "rationale": "This tactic improves system performance by reusing expensive resources (e.g., database connections, threads) through pooling and reducing redundant computation by caching frequently accessed data. It minimizes overhead and maximizes throughput under load."
+    }
+  ],
+  "patterns": [
+    "Deadline-Driven Scheduling",
+    "Fault Tolerance through Redundancy",
+    "Data Validation and Cryptographic Signing",
+    "Message-Based Communication with Synchronization",
+    "Resource Pooling and Caching"
+  ],
+  "elements": [
+    {
+      "name": "Scheduler",
+      "responsibility": "Manage appointment scheduling, time slot allocation, and coordination of patient visits.",
+      "addresses": [
+        "Long wait times",
+        "Poor appointment management",
+        "Poor appointment management and communication",
+        "Misleading appointments",
+        "Misleading online booking and testing logistics",
+        "Delayed test results",
+        "Failure to deliver promised services"
+      ],
+      "escalation": false
+    },
+    {
+      "name": "Redundant Processing Units",
+      "responsibility": "Ensure system resilience and failover during high load or service disruptions.",
+      "addresses": [
+        "Unprofessional staff behavior",
+        "Poor staff conduct",
+        "Unprofessional staff behavior and poor patient care",
+        "Lack of communication and follow-up",
+        "Unresponsive customer service",
+        "Lack of transparency",
+        "Inconsistent treatment coordination and workflow"
+      ],
+      "escalation": false
+    },
+    {
+      "name": "Data Integrity Validator",
+      "responsibility": "Ensure accuracy, consistency, and reliability of data across systems, including appointments, billing, and patient records.",
+      "addresses": [
+        "Inadequate or incorrect medical treatment",
+        "Inconsistent or conflicting medical advice",
+        "Inadequate medical care",
+        "Misleading insurance and billing practices",
+        "Refund and payment processing failures",
+        "Refund issues",
+        "Overpriced services",
+        "Misleading or hidden pricing",
+        "Lack of transparency in pricing and policies"
+      ],
+      "escalation": true
+    },
+    {
+      "name": "Message Broker",
+      "responsibility": "Facilitate reliable, timely, and secure communication between systems and users.",
+      "addresses": [
+        "Lack of communication and follow-up",
+        "Unresponsive customer service",
+        "Misleading online booking and testing logistics",
+        "Delayed test results",
+        "Failure to deliver promised services"
+      ],
+      "escalation": false
+    },
+    {
+      "name": "Resource Pool Manager",
+      "responsibility": "Optimize allocation and utilization of human and technical resources to meet demand.",
+      "addresses": [
+        "Long wait times",
+        "Poor appointment management",
+        "Poor appointment management and communication",
+        "Misleading appointments",
+        "Inconsistent treatment coordination and workflow"
+      ],
+      "escalation": false
+    },
+    {
+      "name": "Cache Service",
+      "responsibility": "Improve system performance and response times by storing frequently accessed data.",
+      "addresses": [
+        "Delayed test results",
+        "Misleading online booking and testing logistics",
+        "Misleading appointments"
+      ],
+      "escalation": false
+    }
+  ],
+  "interfaces": [
+    {
+      "element": "Scheduler",
+      "provides": "task_scheduling_interface",
+      "requires": [
+        "resource_pool_manager",
+        "message_broker"
+      ]
+    },
+    {
+      "element": "Redundant Processing Units",
+      "provides": "fault_tolerant_computation_interface",
+      "requires": [
+        "message_broker",
+        "cache_service"
+      ]
+    },
+    {
+      "element": "Data Integrity Validator",
+      "provides": "data_integrity_check_interface",
+      "requires": [
+        "cache_service",
+        "message_broker"
+      ]
+    },
+    {
+      "element": "Message Broker",
+      "provides": "message_delivery_interface",
+      "requires": [
+        "scheduler",
+        "data_integrity_validator"
+      ]
+    },
+    {
+      "element": "Resource Pool Manager",
+      "provides": "resource_allocation_interface",
+      "requires": [
+        "cache_service",
+        "redundant_processing_units"
+      ]
+    },
+    {
+      "element": "Cache Service",
+      "provides": "in_memory_data_access_interface",
+      "requires": [
+        "scheduler",
+        "data_integrity_validator"
+      ]
+    }
+  ],
+  "build_buy": {
+    "Scheduler": "build — reason: Requires custom logic to handle job prioritization, resource allocation, and fault tolerance specific to the application's workflow.",
+    "Redundant Processing Units": "build — reason: Must be designed to match the application's fault tolerance and load balancing requirements, often involving custom hardware or virtualized instances.",
+    "Data Integrity Validator": "build — reason: Needs domain-specific rules and checksum algorithms tailored to the data types and consistency requirements of the system.",
+    "Message Broker": "buy — reason: Mature, well-supported open-source solutions like Apache Kafka or RabbitMQ offer reliability, scalability, and community support, reducing development time and risk.",
+    "Resource Pool Manager": "build — reason: Must integrate tightly with the application’s resource lifecycle, allocation policies, and monitoring, making custom implementation more suitable than off-the-shelf options.",
+    "Cache Service": "buy — reason: Established solutions like Redis or Memcached provide high performance, persistence options, and distributed caching features that are difficult and time-consuming to replicate."
+  },
+  "tradeoffs": [
+    {
+      "between": [
+        "Timeliness",
+        "Reliability"
+      ],
+      "kind": "tradeoff",
+      "note": "Prioritizing timeliness (fast response) may reduce reliability if systems rush to deliver results without sufficient validation or error checking."
+    },
+    {
+      "between": [
+        "Timeliness",
+        "Integrity"
+      ],
+      "kind": "tradeoff",
+      "note": "Rushing to deliver data or services (timeliness) can compromise data integrity if proper validation, consistency checks, or audit trails are skipped."
+    },
+    {
+      "between": [
+        "Reliability",
+        "Efficiency"
+      ],
+      "kind": "tradeoff",
+      "note": "High reliability often requires redundancy, error recovery, and fault tolerance, which can increase resource usage and reduce efficiency."
+    },
+    {
+      "between": [
+        "Integrity",
+        "Efficiency"
+      ],
+      "kind": "tradeoff",
+      "note": "Enforcing strong data integrity (e.g., transactional consistency, encryption) can slow down processing and reduce system efficiency."
+    },
+    {
+      "between": [
+        "Coordination",
+        "Timeliness"
+      ],
+      "kind": "sensitivity",
+      "note": "System timeliness is highly sensitive to coordination overhead; poor coordination can introduce delays, especially in distributed or multi-component systems."
+    },
+    {
+      "between": [
+        "Coordination",
+        "Reliability"
+      ],
+      "kind": "sensitivity",
+      "note": "Reliability degrades significantly if coordination mechanisms fail or are inconsistent, leading to data loss or system outages."
+    },
+    {
+      "between": [
+        "Efficiency",
+        "Integrity"
+      ],
+      "kind": "risk",
+      "note": "Reducing efficiency (e.g., by cutting processing cycles) to save resources may lead to integrity violations, such as incomplete data processing or undetected errors."
+    },
+    {
+      "between": [
+        "Timeliness",
+        "Coordination"
+      ],
+      "kind": "risk",
+      "note": "Inadequate coordination in time-critical systems can result in race conditions or stale data, undermining timeliness and correctness."
+    },
+    {
+      "between": [
+        "Reliability",
+        "Integrity"
+      ],
+      "kind": "non_risk",
+      "note": "Reliability and integrity are generally complementary; reliable systems are more likely to maintain data integrity, and vice versa."
+    },
+    {
+      "between": [
+        "Efficiency",
+        "Coordination"
+      ],
+      "kind": "risk",
+      "note": "Over-optimizing for efficiency in coordination (e.g., reducing message frequency) can lead to missed updates or inconsistent states, increasing risk of failure."
+    }
+  ],
+  "constraints": [
+    {
+      "kind": "business",
+      "text": "Unprofessional staff behavior and poor staff conduct imply inadequate employee training, poor hiring practices, and lack of performance management systems, all of which are business process failures affecting customer experience and brand reputation."
+    },
+    {
+      "kind": "business",
+      "text": "Long wait times and poor appointment management indicate flawed scheduling systems, insufficient staffing, and lack of real-time appointment tracking, reflecting weak operational planning and resource allocation."
+    },
+    {
+      "kind": "business",
+      "text": "Refund and payment processing failures, along with non-refundable charges despite overpayment, suggest inadequate financial controls, poor billing system integration, and lack of customer service protocols for transaction resolution."
+    },
+    {
+      "kind": "business",
+      "text": "Misleading or hidden pricing, overpriced services, and lack of pricing transparency point to unethical business practices, poor pricing strategy, and failure to comply with consumer protection expectations."
+    },
+    {
+      "kind": "business",
+      "text": "Inconsistent or conflicting medical advice and failure to deliver promised services indicate breakdowns in clinical workflow coordination, lack of standardized treatment protocols, and poor service delivery accountability."
+    },
+    {
+      "kind": "business",
+      "text": "Misleading online booking and testing logistics, including false appointment expectations and unannounced queueing at external labs, reveal flawed digital service design and lack of integration between online systems and physical operations."
+    },
+    {
+      "kind": "business",
+      "text": "Delayed test results and misleading claims about result turnaround times suggest poor laboratory coordination, lack of system alerts, and failure to manage patient expectations, undermining trust and service reliability."
+    },
+    {
+      "kind": "business",
+      "text": "Unresponsive customer service and lack of communication follow-up indicate insufficient customer support infrastructure, absence of escalation procedures, and failure to implement responsive communication channels."
+    },
+    {
+      "kind": "business",
+      "text": "Inconsistent treatment coordination and workflow inefficiencies reflect poor inter-staff communication, lack of centralized patient records, and absence of care team synchronization tools."
+    },
+    {
+      "kind": "business",
+      "text": "Misleading insurance and billing practices, such as claiming insurance acceptance without guarantee of reimbursement, violate consumer trust and suggest inadequate policy clarity and financial transparency."
+    },
+    {
+      "kind": "regulatory",
+      "text": "Inadequate or incorrect medical treatment and inadequate medical care are subject to healthcare regulatory standards (e.g., HIPAA, FDA, local medical board rules), requiring proper clinical oversight, documentation, and adherence to evidence-based practice."
+    },
+    {
+      "kind": "regulatory",
+      "text": "Failure to deliver promised services and misrepresentation of appointment availability may violate consumer protection laws (e.g., FTC guidelines, EU Consumer Rights Directive), which mandate truthful advertising and service delivery."
+    },
+    {
+      "kind": "regulatory",
+      "text": "Misleading pricing, hidden fees, and lack of upfront cost disclosure may breach regulations on fair pricing and transparency, such as the UK Consumer Rights Act or U.S. Truth in Advertising laws."
+    },
+    {
+      "kind": "regulatory",
+      "text": "Failure to process refunds after cancellation or overpayment may contravene refund policies under consumer law, including the right to a refund within a reasonable timeframe."
+    },
+    {
+      "kind": "regulatory",
+      "text": "Delayed test results and false claims about turnaround times may violate health service standards and patient information rights, particularly if they impact timely diagnosis and treatment."
+    },
+    {
+      "kind": "technical",
+      "text": "Poor appointment management and double-booking suggest flaws in the clinic’s scheduling software, including lack of real-time synchronization, absence of conflict detection, and poor integration with staff calendars."
+    },
+    {
+      "kind": "technical",
+      "text": "Misleading online booking systems and unannounced queueing at external labs indicate poor integration between the clinic’s digital platform and external service providers, as well as lack of automated confirmation and real-time status updates."
+    },
+    {
+      "kind": "technical",
+      "text": "Delayed test results and lack of automated result notifications point to inadequate IT infrastructure, missing system alerts, and poor data flow between lab systems and patient portals."
+    },
+    {
+      "kind": "technical",
+      "text": "Unresponsive customer service and lack of communication follow-up suggest missing CRM integration, absence of automated response systems, and poor tracking of patient inquiries across channels."
+    },
+    {
+      "kind": "technical",
+      "text": "Inconsistent treatment coordination and referral workflows imply lack of centralized electronic health records (EHR) or care coordination platforms, leading to fragmented patient data and communication gaps."
+    }
+  ],
+  "measures": [
+    {
+      "quality": "Professionalism",
+      "fitness": "Patient expresses dissatisfaction in review or discontinues care"
+    },
+    {
+      "quality": "Empathy",
+      "fitness": "Patient reports low satisfaction or avoids future visits"
+    },
+    {
+      "quality": "Timeliness",
+      "fitness": "Patient rates service poorly or leaves without care"
+    },
+    {
+      "quality": "Reliability",
+      "fitness": "Patient cancels future appointments or switches providers"
+    },
+    {
+      "quality": "Scheduling Accuracy",
+      "fitness": "Patient reports wasted travel time and reschedules"
+    },
+    {
+      "quality": "Consistency",
+      "fitness": "Patient expresses frustration in online review"
+    },
+    {
+      "quality": "Financial Integrity",
+      "fitness": "Patient files complaint with financial institution or regulatory body"
+    },
+    {
+      "quality": "Accountability",
+      "fitness": "Patient shares negative experience on social media or review platforms"
+    },
+    {
+      "quality": "Transparency",
+      "fitness": "Patient avoids future services or files a formal complaint"
+    },
+    {
+      "quality": "Honesty",
+      "fitness": "Patient shares experience on public forums or review sites"
+    },
+    {
+      "quality": "Responsiveness",
+      "fitness": "Patient discontinues communication and seeks care elsewhere"
+    },
+    {
+      "quality": "Reliability",
+      "fitness": "Patient reports non-compliance with treatment plan"
+    },
+    {
+      "quality": "Accuracy",
+      "fitness": "Patient cancels future bookings and shares negative feedback"
+    },
+    {
+      "quality": "Clarity",
+      "fitness": "Patient rates service poorly and avoids future use"
+    },
+    {
+      "quality": "Timeliness",
+      "fitness": "Patient reports dissatisfaction and seeks second opinion"
+    },
+    {
+      "quality": "Reliability",
+      "fitness": "Patient discontinues care or switches providers"
+    },
+    {
+      "quality": "Honesty",
+      "fitness": "Patient shares negative experience on public platforms"
+    },
+    {
+      "quality": "Consistency",
+      "fitness": "Patient reports low satisfaction and avoids future appointments"
+    },
+    {
+      "quality": "Fairness",
+      "fitness": "Patient seeks care elsewhere or files a complaint"
+    },
+    {
+      "quality": "Value",
+      "fitness": "Patient rates service poorly and avoids future visits"
+    },
+    {
+      "quality": "Clarity",
+      "fitness": "Patient cancels appointment or seeks alternative provider"
+    },
+    {
+      "quality": "Trust",
+      "fitness": "Patient files a formal complaint or shares negative feedback"
+    },
+    {
+      "quality": "Reliability",
+      "fitness": "Patient reports service failure and discontinues use"
+    },
+    {
+      "quality": "Integrity",
+      "fitness": "Patient shares experience publicly and avoids future engagement"
+    },
+    {
+      "quality": "Responsiveness",
+      "fitness": "Patient discontinues communication and seeks alternative support"
+    },
+    {
+      "quality": "Accessibility",
+      "fitness": "Patient files a formal complaint or switches providers"
+    },
+    {
+      "quality": "Coordination",
+      "fitness": "Patient reports increased time and cost burden"
+    },
+    {
+      "quality": "Efficiency",
+      "fitness": "Patient reports high number of appointments and dissatisfaction"
+    },
+    {
+      "quality": "Honesty",
+      "fitness": "Patient files insurance dispute or shares negative experience"
+    },
+    {
+      "quality": "Transparency",
+      "fitness": "Patient reports billing confusion and discontinues care"
+    }
+  ],
+  "views": [
+    {
+      "kind": "module",
+      "content": "Scheduler: Manage appointment scheduling, time slot allocation, and coordination of patient visits.; Redundant Processing Units: Ensure system resilience and failover during high load or service disruptions.; Data Integrity Validator: Ensure accuracy, consistency, and reliability of data across systems, including appointments, billing, and patient records.; Message Broker: Facilitate reliable, timely, and secure communication between systems and users.; Resource Pool Manager: Optimize allocation and utilization of human and technical resources to meet demand.; Cache Service: Improve system performance and response times by storing frequently accessed data."
+    },
+    {
+      "kind": "c&c",
+      "content": "Scheduler → resource_pool_manager, message_broker; Redundant Processing Units → message_broker, cache_service; Data Integrity Validator → cache_service, message_broker; Message Broker → scheduler, data_integrity_validator; Resource Pool Manager → cache_service, redundant_processing_units; Cache Service → scheduler, data_integrity_validator"
+    },
+    {
+      "kind": "allocation",
+      "content": "Scheduler (service); Redundant Processing Units (service); Data Integrity Validator (escalation); Message Broker (service); Resource Pool Manager (service); Cache Service (service)"
+    }
+  ],
+  "rationale": {
+    "element:Scheduler": "addresses driver 'Failure to deliver promised services'",
+    "element:Redundant Processing Units": "addresses driver 'Inconsistent treatment coordination and workflow'",
+    "element:Data Integrity Validator": "addresses driver 'Lack of transparency in pricing and policies'",
+    "element:Message Broker": "addresses driver 'Failure to deliver promised services'",
+    "element:Resource Pool Manager": "addresses driver 'Inconsistent treatment coordination and workflow'",
+    "element:Cache Service": "addresses driver 'Misleading appointments'",
+    "tactic:Deadline-Driven Scheduling": "serves quality 'Timeliness'",
+    "tactic:Fault Tolerance through Redundancy": "serves quality 'Reliability'",
+    "tactic:Data Validation and Cryptographic Signing": "serves quality 'Integrity'",
+    "tactic:Message-Based Communication with Synchronization": "serves quality 'Coordination'",
+    "tactic:Resource Pooling and Caching": "serves quality 'Efficiency'"
+  },
+  "issues": []
+}

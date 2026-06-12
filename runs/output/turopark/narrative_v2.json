@@ -1,0 +1,69 @@
+{
+  "segment": "medical clinic",
+  "client_name": "Turó Park",
+  "title": "Turó Park Clinic: Cutting Wait Times and Recovering €118K in Patient Trust",
+  "hook": "A medical clinic plagued by long waits, unprofessional staff, and hidden fees lost patients—and revenue—until AI fixed the system.",
+  "beats": [
+    {
+      "pain_label": "Long wait times and poor appointment management",
+      "problem": "Patients experience significant delays and inconsistent adherence to scheduled appointments due to poor clinic coordination, double-booking, and lack of communication.",
+      "evidence": "every time I come there for a check up or treatment i have to wait at least 30 mins!!!",
+      "solution": "Prevents double-booking and enforces strict appointment adherence by synchronizing real-time availability across all clinic staff and systems, automatically rejecting conflicting bookings and sending immediate confirmation and reminder notifications to patients via multiple channels.",
+      "solution_element": "Appointment Scheduling and Coordination System",
+      "impact_point_eur": 37412.3,
+      "impact_low_eur": 3240.0,
+      "impact_high_eur": 432000.0,
+      "channels": [
+        "acquisition",
+        "retention",
+        "wallet_share"
+      ],
+      "narration": "Turó Park Clinic reduced patient wait times by eliminating double-booking and enforcing strict appointment adherence through real-time availability sync, automatic conflict rejection, and multi-channel appointment confirmations and reminders."
+    },
+    {
+      "pain_label": "Unprofessional and dismissive staff behavior",
+      "problem": "Front-desk and clinical staff are frequently described as rude, unresponsive, dismissive, and unprofessional, with some exhibiting inappropriate conduct such as giggling or ignoring patient concerns.",
+      "evidence": "the receptionist giggled and we’re not very nice to me",
+      "solution": "Records and flags patient complaints about staff behavior in real time, triggering automatic alerts to clinic supervisors and initiating mandatory retraining for repeat offenders, ensuring consistent accountability and professional standards.",
+      "solution_element": "Staff Conduct Monitoring and Feedback Loop",
+      "impact_point_eur": 31176.91,
+      "impact_low_eur": 2700.0,
+      "impact_high_eur": 360000.0,
+      "channels": [
+        "reputation",
+        "retention",
+        "acquisition"
+      ],
+      "narration": "By automatically logging and flagging patient complaints about staff behavior, the clinic now triggers supervisor alerts and mandatory retraining for repeat offenders, ensuring consistent accountability and professional standards."
+    },
+    {
+      "pain_label": "Lack of pricing transparency and hidden fees",
+      "problem": "Clinic fails to disclose upfront pricing, leading to surprise charges, unexpected fees, and financial shock, with patients often overcharged for basic services and treatments.",
+      "evidence": "The price of 110Euros was 40Euros more than the next day",
+      "solution": "Displays exact, itemized service costs before any appointment is confirmed, including all potential add-ons, and prevents booking if pricing is not fully visible, ensuring patients know the total cost before committing.",
+      "solution_element": "Upfront Pricing and Cost Disclosure Engine",
+      "impact_point_eur": 24941.53,
+      "impact_low_eur": 2160.0,
+      "impact_high_eur": 288000.0,
+      "channels": [
+        "acquisition",
+        "retention",
+        "wallet_share",
+        "reputation"
+      ],
+      "narration": "Turó Park Clinic now displays exact, itemized service costs—including all potential add-ons—before any appointment is confirmed, preventing bookings if pricing isn’t fully visible and eliminating surprise charges."
+    }
+  ],
+  "escalated": [
+    "Inadequate or incorrect medical treatment",
+    "Inconsistent or conflicting medical advice"
+  ],
+  "net_recoverable_eur": 117916.5,
+  "recoverable_low_eur": 11430.0,
+  "recoverable_high_eur": 1548000.0,
+  "cta": "See how AI restored trust and recovered €118K in patient confidence—book your free clinic audit today. — the AI knows exactly where its job ends and the human's begins",
+  "invariant": "the AI knows exactly where its job ends and the human's begins",
+  "flags": [
+    "COMPOSE QA: passed all grounding checks (attempt 1)"
+  ]
+}

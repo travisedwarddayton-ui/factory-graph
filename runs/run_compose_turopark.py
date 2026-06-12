@@ -13,13 +13,13 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 
 from factory import nodes  # noqa: E402
 from factory.state import FactoryState, FactoryParams, TargetProfile, ComposeTemplate  # noqa: E402
-from factory.diagnose import build_diagnose_graph  # noqa: E402
+from factory.diagnose import build_diagnose_graph, clinic_frontdesk  # noqa: E402
 from run_diagnose_turopark import load_complaints, REVIEWS  # noqa: E402
 
 
 def build_state(template: ComposeTemplate | None = None) -> FactoryState:
     complaints = load_complaints(REVIEWS)
-    clusters = build_diagnose_graph().invoke({"source_ref": REVIEWS, "reviews": complaints})["clusters"]
+    clusters = build_diagnose_graph().invoke({"source_ref": REVIEWS, "reviews": complaints, "config": clinic_frontdesk()})["clusters"]
     spec = nodes.design_solution(FactoryState(segment="medical clinics", diagnosis=clusters))["solution_spec"]
     params = FactoryParams(target=TargetProfile())
     if template:

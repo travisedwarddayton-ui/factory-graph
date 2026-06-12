@@ -1,0 +1,554 @@
+{
+  "currency": "EUR",
+  "issues": [
+    {
+      "pain_label": "Unprofessional staff behavior",
+      "scope": "addressable",
+      "channels": [
+        "acquisition",
+        "retention",
+        "reputation"
+      ],
+      "complaint_share": 0.102,
+      "low_eur": 450.0,
+      "high_eur": 60000.0,
+      "point_eur": 5196.15,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "drivers": [
+        "diagnosis.frequency",
+        "unit_economics.customers_per_year",
+        "unit_economics.customer_value",
+        "silent_multiplier",
+        "attribution"
+      ],
+      "confidence": "low",
+      "needs": []
+    },
+    {
+      "pain_label": "Long wait times",
+      "scope": "addressable",
+      "channels": [
+        "retention",
+        "wallet_share",
+        "reputation"
+      ],
+      "complaint_share": 0.0816,
+      "low_eur": 360.0,
+      "high_eur": 48000.0,
+      "point_eur": 4156.92,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "drivers": [
+        "diagnosis.frequency",
+        "unit_economics.customers_per_year",
+        "unit_economics.customer_value",
+        "silent_multiplier",
+        "attribution"
+      ],
+      "confidence": "low",
+      "needs": []
+    },
+    {
+      "pain_label": "Poor appointment management",
+      "scope": "addressable",
+      "channels": [
+        "acquisition",
+        "retention",
+        "wallet_share",
+        "operational"
+      ],
+      "complaint_share": 0.0816,
+      "low_eur": 360.0,
+      "high_eur": 48000.0,
+      "point_eur": 4156.92,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "drivers": [
+        "diagnosis.frequency",
+        "unit_economics.customers_per_year",
+        "unit_economics.customer_value",
+        "silent_multiplier",
+        "attribution"
+      ],
+      "confidence": "low",
+      "needs": []
+    },
+    {
+      "pain_label": "Inadequate or incorrect medical treatment",
+      "scope": "out_of_scope",
+      "channels": [
+        "retention",
+        "reputation",
+        "operational",
+        "wallet_share"
+      ],
+      "complaint_share": 0.0612,
+      "low_eur": 270.0,
+      "high_eur": 36000.0,
+      "point_eur": 3117.69,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "drivers": [
+        "diagnosis.frequency",
+        "unit_economics.customers_per_year",
+        "unit_economics.customer_value",
+        "silent_multiplier",
+        "attribution"
+      ],
+      "confidence": "low",
+      "needs": []
+    },
+    {
+      "pain_label": "Lack of transparency",
+      "scope": "addressable",
+      "channels": [
+        "reputation"
+      ],
+      "complaint_share": 0.0612,
+      "low_eur": 180.0,
+      "high_eur": 36000.0,
+      "point_eur": 2545.58,
+      "attribution_low": 0.1,
+      "attribution_high": 0.4,
+      "drivers": [
+        "diagnosis.frequency",
+        "unit_economics.customers_per_year",
+        "unit_economics.customer_value",
+        "silent_multiplier",
+        "attribution"
+      ],
+      "confidence": "low",
+      "needs": []
+    },
+    {
+      "pain_label": "Unprofessional staff behavior and poor service attitude",
+      "scope": "addressable",
+      "channels": [
+        "reputation"
+      ],
+      "complaint_share": 0.0612,
+      "low_eur": 180.0,
+      "high_eur": 36000.0,
+      "point_eur": 2545.58,
+      "attribution_low": 0.1,
+      "attribution_high": 0.4,
+      "drivers": [
+        "diagnosis.frequency",
+        "unit_economics.customers_per_year",
+        "unit_economics.customer_value",
+        "silent_multiplier",
+        "attribution"
+      ],
+      "confidence": "low",
+      "needs": []
+    },
+    {
+      "pain_label": "Refund and payment processing failures",
+      "scope": "addressable",
+      "channels": [
+        "retention",
+        "wallet_share",
+        "operational"
+      ],
+      "complaint_share": 0.0408,
+      "low_eur": 180.0,
+      "high_eur": 24000.0,
+      "point_eur": 2078.46,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "drivers": [
+        "diagnosis.frequency",
+        "unit_economics.customers_per_year",
+        "unit_economics.customer_value",
+        "silent_multiplier",
+        "attribution"
+      ],
+      "confidence": "low",
+      "needs": []
+    },
+    {
+      "pain_label": "Misleading or hidden pricing",
+      "scope": "addressable",
+      "channels": [
+        "acquisition",
+        "wallet_share",
+        "reputation"
+      ],
+      "complaint_share": 0.0408,
+      "low_eur": 180.0,
+      "high_eur": 24000.0,
+      "point_eur": 2078.46,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "drivers": [
+        "diagnosis.frequency",
+        "unit_economics.customers_per_year",
+        "unit_economics.customer_value",
+        "silent_multiplier",
+        "attribution"
+      ],
+      "confidence": "low",
+      "needs": []
+    },
+    {
+      "pain_label": "Lack of communication and follow-up",
+      "scope": "addressable",
+      "channels": [
+        "acquisition",
+        "retention",
+        "wallet_share",
+        "reputation"
+      ],
+      "complaint_share": 0.0408,
+      "low_eur": 180.0,
+      "high_eur": 24000.0,
+      "point_eur": 2078.46,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "drivers": [
+        "diagnosis.frequency",
+        "unit_economics.customers_per_year",
+        "unit_economics.customer_value",
+        "silent_multiplier",
+        "attribution"
+      ],
+      "confidence": "low",
+      "needs": []
+    },
+    {
+      "pain_label": "Misleading online booking and testing logistics",
+      "scope": "addressable",
+      "channels": [
+        "acquisition",
+        "retention",
+        "wallet_share",
+        "operational"
+      ],
+      "complaint_share": 0.0408,
+      "low_eur": 180.0,
+      "high_eur": 24000.0,
+      "point_eur": 2078.46,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "drivers": [
+        "diagnosis.frequency",
+        "unit_economics.customers_per_year",
+        "unit_economics.customer_value",
+        "silent_multiplier",
+        "attribution"
+      ],
+      "confidence": "low",
+      "needs": []
+    },
+    {
+      "pain_label": "Delayed test results",
+      "scope": "addressable",
+      "channels": [
+        "retention",
+        "reputation",
+        "operational"
+      ],
+      "complaint_share": 0.0408,
+      "low_eur": 180.0,
+      "high_eur": 24000.0,
+      "point_eur": 2078.46,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "drivers": [
+        "diagnosis.frequency",
+        "unit_economics.customers_per_year",
+        "unit_economics.customer_value",
+        "silent_multiplier",
+        "attribution"
+      ],
+      "confidence": "low",
+      "needs": []
+    },
+    {
+      "pain_label": "Misleading appointments",
+      "scope": "addressable",
+      "channels": [
+        "reputation"
+      ],
+      "complaint_share": 0.0408,
+      "low_eur": 180.0,
+      "high_eur": 24000.0,
+      "point_eur": 2078.46,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "drivers": [
+        "diagnosis.frequency",
+        "unit_economics.customers_per_year",
+        "unit_economics.customer_value",
+        "silent_multiplier",
+        "attribution"
+      ],
+      "confidence": "low",
+      "needs": []
+    },
+    {
+      "pain_label": "Unprofessional staff",
+      "scope": "addressable",
+      "channels": [
+        "reputation"
+      ],
+      "complaint_share": 0.0408,
+      "low_eur": 180.0,
+      "high_eur": 24000.0,
+      "point_eur": 2078.46,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "drivers": [
+        "diagnosis.frequency",
+        "unit_economics.customers_per_year",
+        "unit_economics.customer_value",
+        "silent_multiplier",
+        "attribution"
+      ],
+      "confidence": "low",
+      "needs": []
+    },
+    {
+      "pain_label": "Unethical sales practices",
+      "scope": "addressable",
+      "channels": [
+        "wallet_share",
+        "reputation",
+        "acquisition"
+      ],
+      "complaint_share": 0.0408,
+      "low_eur": 120.0,
+      "high_eur": 24000.0,
+      "point_eur": 1697.06,
+      "attribution_low": 0.1,
+      "attribution_high": 0.4,
+      "drivers": [
+        "diagnosis.frequency",
+        "unit_economics.customers_per_year",
+        "unit_economics.customer_value",
+        "silent_multiplier",
+        "attribution"
+      ],
+      "confidence": "low",
+      "needs": []
+    },
+    {
+      "pain_label": "Lack of transparency in pricing and policies",
+      "scope": "addressable",
+      "channels": [
+        "reputation"
+      ],
+      "complaint_share": 0.0408,
+      "low_eur": 180.0,
+      "high_eur": 24000.0,
+      "point_eur": 2078.46,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "drivers": [
+        "diagnosis.frequency",
+        "unit_economics.customers_per_year",
+        "unit_economics.customer_value",
+        "silent_multiplier",
+        "attribution"
+      ],
+      "confidence": "low",
+      "needs": []
+    },
+    {
+      "pain_label": "Poor appointment management and communication",
+      "scope": "addressable",
+      "channels": [
+        "reputation"
+      ],
+      "complaint_share": 0.0408,
+      "low_eur": 120.0,
+      "high_eur": 24000.0,
+      "point_eur": 1697.06,
+      "attribution_low": 0.1,
+      "attribution_high": 0.4,
+      "drivers": [
+        "diagnosis.frequency",
+        "unit_economics.customers_per_year",
+        "unit_economics.customer_value",
+        "silent_multiplier",
+        "attribution"
+      ],
+      "confidence": "low",
+      "needs": []
+    },
+    {
+      "pain_label": "Inconsistent or conflicting medical advice",
+      "scope": "out_of_scope",
+      "channels": [
+        "retention",
+        "reputation",
+        "operational"
+      ],
+      "complaint_share": 0.0204,
+      "low_eur": 90.0,
+      "high_eur": 12000.0,
+      "point_eur": 1039.23,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "drivers": [
+        "diagnosis.frequency",
+        "unit_economics.customers_per_year",
+        "unit_economics.customer_value",
+        "silent_multiplier",
+        "attribution"
+      ],
+      "confidence": "low",
+      "needs": []
+    },
+    {
+      "pain_label": "Failure to deliver promised services",
+      "scope": "addressable",
+      "channels": [
+        "retention",
+        "wallet_share",
+        "operational"
+      ],
+      "complaint_share": 0.0204,
+      "low_eur": 90.0,
+      "high_eur": 12000.0,
+      "point_eur": 1039.23,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "drivers": [
+        "diagnosis.frequency",
+        "unit_economics.customers_per_year",
+        "unit_economics.customer_value",
+        "silent_multiplier",
+        "attribution"
+      ],
+      "confidence": "low",
+      "needs": []
+    },
+    {
+      "pain_label": "Unresolved refunds",
+      "scope": "addressable",
+      "channels": [
+        "reputation"
+      ],
+      "complaint_share": 0.0204,
+      "low_eur": 90.0,
+      "high_eur": 12000.0,
+      "point_eur": 1039.23,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "drivers": [
+        "diagnosis.frequency",
+        "unit_economics.customers_per_year",
+        "unit_economics.customer_value",
+        "silent_multiplier",
+        "attribution"
+      ],
+      "confidence": "low",
+      "needs": []
+    },
+    {
+      "pain_label": "Poor communication",
+      "scope": "addressable",
+      "channels": [
+        "acquisition",
+        "retention",
+        "reputation"
+      ],
+      "complaint_share": 0.0204,
+      "low_eur": 90.0,
+      "high_eur": 12000.0,
+      "point_eur": 1039.23,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "drivers": [
+        "diagnosis.frequency",
+        "unit_economics.customers_per_year",
+        "unit_economics.customer_value",
+        "silent_multiplier",
+        "attribution"
+      ],
+      "confidence": "low",
+      "needs": []
+    },
+    {
+      "pain_label": "Overpriced services",
+      "scope": "addressable",
+      "channels": [
+        "wallet_share",
+        "reputation",
+        "acquisition"
+      ],
+      "complaint_share": 0.0204,
+      "low_eur": 90.0,
+      "high_eur": 12000.0,
+      "point_eur": 1039.23,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "drivers": [
+        "diagnosis.frequency",
+        "unit_economics.customers_per_year",
+        "unit_economics.customer_value",
+        "silent_multiplier",
+        "attribution"
+      ],
+      "confidence": "low",
+      "needs": []
+    },
+    {
+      "pain_label": "Incompetent medical care",
+      "scope": "out_of_scope",
+      "channels": [
+        "retention",
+        "reputation",
+        "operational"
+      ],
+      "complaint_share": 0.0204,
+      "low_eur": 90.0,
+      "high_eur": 12000.0,
+      "point_eur": 1039.23,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "drivers": [
+        "diagnosis.frequency",
+        "unit_economics.customers_per_year",
+        "unit_economics.customer_value",
+        "silent_multiplier",
+        "attribution"
+      ],
+      "confidence": "low",
+      "needs": []
+    },
+    {
+      "pain_label": "Inconsistent treatment coordination and workflow",
+      "scope": "addressable",
+      "channels": [
+        "retention",
+        "wallet_share",
+        "operational"
+      ],
+      "complaint_share": 0.0204,
+      "low_eur": 90.0,
+      "high_eur": 12000.0,
+      "point_eur": 1039.23,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "drivers": [
+        "diagnosis.frequency",
+        "unit_economics.customers_per_year",
+        "unit_economics.customer_value",
+        "silent_multiplier",
+        "attribution"
+      ],
+      "confidence": "low",
+      "needs": []
+    }
+  ],
+  "recoverable_low_eur": 3660.0,
+  "recoverable_high_eur": 528000.0,
+  "problem_cost_low_eur": 4110.0,
+  "problem_cost_high_eur": 588000.0,
+  "sources": [],
+  "sensitivity": "attribution and silent_multiplier dominate the low→high spread; client incidence data collapses the range to a point",
+  "issues_flags": []
+}

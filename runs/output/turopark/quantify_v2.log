@@ -1,0 +1,32 @@
+DIAGNOSE …
+  → 23 pains
+QUANTIFY (mode A: no client numbers) …
+
+=== MODE A — no client data (honest directional + escalation) ===
+recoverable: None–None EUR/yr | problem cost: None–None EUR/yr
+  • [addressable] Unprofessional staff behavior  channels=['retention', 'reputation']  share=0.102  → (directional; needs customers_per_year, avg_customer_value_eur, customer_ltv_eur, silent_multiplier (reviews→affected customers))
+  • [addressable] Long wait times  channels=['retention', 'wallet_share']  share=0.0816  → (directional; needs customers_per_year, avg_customer_value_eur, customer_ltv_eur, silent_multiplier (reviews→affected customers))
+  • [addressable] Poor appointment management  channels=['acquisition', 'retention', 'wallet_share']  share=0.0816  → (directional; needs customers_per_year, avg_customer_value_eur, customer_ltv_eur, silent_multiplier (reviews→affected customers))
+  • [out_of_scope] Inadequate or incorrect medical treatment  channels=['retention', 'reputation', 'operational']  share=0.0612  → (directional; needs customers_per_year, avg_customer_value_eur, customer_ltv_eur, silent_multiplier (reviews→affected customers))
+  • [addressable] Lack of transparency  channels=['reputation']  share=0.0612  → (directional; needs customers_per_year, avg_customer_value_eur, customer_ltv_eur, silent_multiplier (reviews→affected customers))
+  • [addressable] Unprofessional staff behavior and poor service attitude  channels=['reputation']  share=0.0612  → (directional; needs customers_per_year, avg_customer_value_eur, customer_ltv_eur, silent_multiplier (reviews→affected customers))
+  • [addressable] Refund and payment processing failures  channels=['retention', 'wallet_share', 'operational']  share=0.0408  → (directional; needs customers_per_year, avg_customer_value_eur, customer_ltv_eur, silent_multiplier (reviews→affected customers))
+  • [addressable] Misleading or hidden pricing  channels=['acquisition', 'wallet_share', 'reputation']  share=0.0408  → (directional; needs customers_per_year, avg_customer_value_eur, customer_ltv_eur, silent_multiplier (reviews→affected customers))
+  flags: ['QUANTIFY: directional only — no client or cited unit economics; provide customer volume + value (or wire a ResearchClient) to harden to €']
+
+QUANTIFY (mode B: EXAMPLE client unit-economics) …
+
+=== MODE B — example client unit-economics (computed € ranges) ===
+recoverable: 3660.0–528000.0 EUR/yr | problem cost: 4110.0–588000.0 EUR/yr
+  • [addressable] Unprofessional staff behavior  channels=['acquisition', 'retention', 'reputation']  share=0.102  → 450.0–60000.0 EUR
+  • [addressable] Long wait times  channels=['retention', 'wallet_share', 'reputation']  share=0.0816  → 360.0–48000.0 EUR
+  • [addressable] Poor appointment management  channels=['acquisition', 'retention', 'wallet_share', 'operational']  share=0.0816  → 360.0–48000.0 EUR
+  • [out_of_scope] Inadequate or incorrect medical treatment  channels=['retention', 'reputation', 'operational', 'wallet_share']  share=0.0612  → 270.0–36000.0 EUR
+  • [addressable] Lack of transparency  channels=['reputation']  share=0.0612  → 180.0–36000.0 EUR
+  • [addressable] Unprofessional staff behavior and poor service attitude  channels=['reputation']  share=0.0612  → 180.0–36000.0 EUR
+  • [addressable] Refund and payment processing failures  channels=['retention', 'wallet_share', 'operational']  share=0.0408  → 180.0–24000.0 EUR
+  • [addressable] Misleading or hidden pricing  channels=['acquisition', 'wallet_share', 'reputation']  share=0.0408  → 180.0–24000.0 EUR
+  flags: none
+
+OUTPUT FILE:
+/mnt/projects/dev/factory-graph/runs/output/turopark/quantify_v2.json

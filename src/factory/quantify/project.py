@@ -68,6 +68,7 @@ def build_money_model(clusters: list[PainCluster], spec: GraphSpec,
         assumptions=assumptions,
         levers=levers,                         # independent + EU only
         annual_value_eur=annual,
+        uplift_pct=round(uplift, 3),
         headline=headline,
         headline_provenance=[l.name for l in levers] + ["directional target assumptions"],
         computed=True,

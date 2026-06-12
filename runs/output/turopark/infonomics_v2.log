@@ -1,0 +1,34 @@
+DIAGNOSE … (75 complaints)
+  → 23 pains
+QUANTIFY mode A (no client data) …
+
+=== MODE A — Infonomics IVI/BVI ranking, EVI directional ===
+recoverable EVI: directional (no client data)
+  • [addressable] BVI=0.0216 Unprofessional staff behavior            ['reputation', 'acquisition', 'retention'] → directional (needs customers_per_year, avg_customer_value_eur, customer_ltv_eur, silent_multiplier)
+  • [addressable] BVI=0.0173 Long wait times                          ['retention', 'reputation', 'acquisition'] → directional (needs customers_per_year, avg_customer_value_eur, customer_ltv_eur, silent_multiplier)
+  • [addressable] BVI=0.0173 Poor appointment management              ['acquisition', 'retention', 'wallet_share'] → directional (needs customers_per_year, avg_customer_value_eur, customer_ltv_eur, silent_multiplier)
+  • [addressable] BVI=0.013  Lack of transparency                     ['reputation'] → directional (needs customers_per_year, avg_customer_value_eur, customer_ltv_eur, silent_multiplier)
+  • [addressable] BVI=0.013  Unprofessional staff behavior and poor s ['reputation'] → directional (needs customers_per_year, avg_customer_value_eur, customer_ltv_eur, silent_multiplier)
+  • [addressable] BVI=0.0087 Refund and payment processing failures   ['wallet_share', 'reputation', 'retention'] → directional (needs customers_per_year, avg_customer_value_eur, customer_ltv_eur, silent_multiplier)
+  • [addressable] BVI=0.0087 Lack of communication and follow-up      ['retention', 'reputation', 'acquisition'] → directional (needs customers_per_year, avg_customer_value_eur, customer_ltv_eur, silent_multiplier)
+  • [addressable] BVI=0.0087 Misleading online booking and testing lo ['acquisition', 'retention', 'wallet_share'] → directional (needs customers_per_year, avg_customer_value_eur, customer_ltv_eur, silent_multiplier)
+  method: ['Infonomics (Laney): IVI/BVI foundational + EVI financial; T/t=1.0/1.0', 'timeliness from 75 dated reviews', 'Scarcity set constant 1.0 (proprietary VoC); UsefulLife≈Timeliness (no separate decay signal)', 'Remediation cost subtracted ONCE at portfolio level (one-time, solution-wide), not per issue']
+  flags: ['QUANTIFY: EVI directional only — no client/cited unit-economics; foundational IVI/BVI ranking still valid. Provide customer volume + value to compute €.', 'QUANTIFY: attribution is a conservative model default, not sourced — wire a ResearchClient or supply measured PVI to harden it.']
+
+QUANTIFY mode B (example client unit-economics) …
+
+=== MODE B — EVI € (client data, 3-yr horizon, −15k remediation) ===
+recoverable EVI (expected): 131,457 EUR [range 10,980–1,584,000]
+  − remediation 15000.0 → NET: 116,457 EUR
+  • [addressable] BVI=0.0216 Unprofessional staff behavior            ['reputation', 'acquisition', 'retention'] → EVI~15,588€ [1,350–180,000]
+  • [addressable] BVI=0.0173 Long wait times                          ['retention', 'reputation', 'acquisition'] → EVI~12,471€ [1,080–144,000]
+  • [addressable] BVI=0.0173 Poor appointment management              ['acquisition', 'retention', 'wallet_share'] → EVI~12,471€ [1,080–144,000]
+  • [addressable] BVI=0.013  Lack of transparency                     ['reputation'] → EVI~7,637€ [540–108,000]
+  • [addressable] BVI=0.013  Unprofessional staff behavior and poor s ['reputation'] → EVI~7,637€ [540–108,000]
+  • [out_of_scope] BVI=0.0039 Inadequate or incorrect medical treatmen ['reputation', 'operational', 'wallet_share'] → EVI~9,353€ [810–108,000]
+  • [addressable] BVI=0.0087 Refund and payment processing failures   ['wallet_share', 'reputation', 'retention'] → EVI~6,235€ [540–72,000]
+  • [addressable] BVI=0.0087 Lack of communication and follow-up      ['retention', 'reputation', 'acquisition'] → EVI~6,235€ [540–72,000]
+  flags: ['QUANTIFY: attribution is a conservative model default, not sourced — wire a ResearchClient or supply measured PVI to harden it.']
+
+OUTPUT FILE:
+/mnt/projects/dev/factory-graph/runs/output/turopark/infonomics_v2.json

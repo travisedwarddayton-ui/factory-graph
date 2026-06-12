@@ -11,14 +11,14 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 
 from factory import nodes, gates  # noqa: E402
 from factory.state import FactoryState  # noqa: E402
-from factory.diagnose import build_diagnose_graph  # noqa: E402
+from factory.diagnose import build_diagnose_graph, clinic_frontdesk  # noqa: E402
 from run_diagnose_turopark import load_complaints, REVIEWS  # noqa: E402
 
 
 def main() -> None:
     # Step 1 — DIAGNOSE (real)
     complaints = load_complaints(REVIEWS)
-    diag = build_diagnose_graph().invoke({"source_ref": REVIEWS, "reviews": complaints})
+    diag = build_diagnose_graph().invoke({"source_ref": REVIEWS, "reviews": complaints, "config": clinic_frontdesk()})
     clusters = diag["clusters"]
     print(f"DIAGNOSE → {len(clusters)} clusters: {[c.id for c in clusters]}\n")
 

@@ -1,0 +1,35 @@
+  [cache] diagnosis
+  [cache] architecture
+  [cache] quant
+
+COMPOSE (narrative) …
+
+===== NARRATIVE =====
+TITLE: Turó Park Clinic: Cutting Wait Times and Recovering €118K in Patient Trust
+HOOK : A medical clinic plagued by long waits, unprofessional staff, and hidden fees lost patients—and revenue—until AI fixed the system.
+
+• Long wait times and poor appointment management  (€37,412; ['acquisition', 'retention', 'wallet_share'])
+    problem : Patients experience significant delays and inconsistent adherence to scheduled appointments due to poor clinic coordination, double-booking, and lack of communication.
+    quote   : "every time I come there for a check up or treatment i have to wait at least 30 mins!!!"
+    solution: Prevents double-booking and enforces strict appointment adherence by synchronizing real-ti  [Appointment Scheduling and Coordination System]
+    narration: Turó Park Clinic reduced patient wait times by eliminating double-booking and enforcing strict appointment adherence through real-time availability sync, automatic conflict rejection, and multi-channel appointment confirmations and reminders.
+
+• Unprofessional and dismissive staff behavior  (€31,177; ['reputation', 'retention', 'acquisition'])
+    problem : Front-desk and clinical staff are frequently described as rude, unresponsive, dismissive, and unprofessional, with some exhibiting inappropriate conduct such as giggling or ignoring patient concerns.
+    quote   : "the receptionist giggled and we’re not very nice to me"
+    solution: Records and flags patient complaints about staff behavior in real time, triggering automat  [Staff Conduct Monitoring and Feedback Loop]
+    narration: By automatically logging and flagging patient complaints about staff behavior, the clinic now triggers supervisor alerts and mandatory retraining for repeat offenders, ensuring consistent accountability and professional standards.
+
+• Lack of pricing transparency and hidden fees  (€24,942; ['acquisition', 'retention', 'wallet_share', 'reputation'])
+    problem : Clinic fails to disclose upfront pricing, leading to surprise charges, unexpected fees, and financial shock, with patients often overcharged for basic services and treatments.
+    quote   : "The price of 110Euros was 40Euros more than the next day"
+    solution: Displays exact, itemized service costs before any appointment is confirmed, including all   [Upfront Pricing and Cost Disclosure Engine]
+    narration: Turó Park Clinic now displays exact, itemized service costs—including all potential add-ons—before any appointment is confirmed, preventing bookings if pricing isn’t fully visible and eliminating surprise charges.
+
+IMPACT: net recoverable €117,916
+CTA  : See how AI restored trust and recovered €118K in patient confidence—book your free clinic audit today. — the AI knows exactly where its job ends and the human's begins
+escalated (human-handled): ['Inadequate or incorrect medical treatment', 'Inconsistent or conflicting medical advice']
+flags: ['COMPOSE QA: passed all grounding checks (attempt 1)']
+hard grounding re-check: ALL TRUE
+
+OUTPUT FILE: /mnt/projects/dev/factory-graph/runs/output/turopark/narrative_v2.json

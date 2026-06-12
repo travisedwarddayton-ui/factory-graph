@@ -1,0 +1,65 @@
+{
+  "segment": "medical clinic",
+  "client_name": "Centro Médico Teknon",
+  "title": "Centro Médico Teknon: Restoring Trust with Real-Time Appointment Resilience and Accountability",
+  "hook": "When digital failures and staff behavior eroded patient trust, Centro Médico Teknon used AI to recover €1,378K in patient access and satisfaction.",
+  "beats": [
+    {
+      "pain_label": "Systemic failures in digital access and appointment management",
+      "problem": "Persistent breakdowns in online booking, rescheduling, and digital communication systems result in missed appointments, unmet care needs, and patient frustration.",
+      "evidence": "I've been trying to book an appointment both by calling all their numbers and by email and it's impossible!",
+      "solution": "Automatically processes appointment requests, reschedules due to system failures, and sends real-time updates via SMS and email using message queues to prevent data loss during peak load, ensuring timely access even during outages.",
+      "solution_element": "Appointment Scheduling and Notification Engine",
+      "impact_point_eur": 379319.13,
+      "impact_low_eur": 32850.0,
+      "impact_high_eur": 4380000.0,
+      "channels": [
+        "acquisition",
+        "retention",
+        "wallet_share"
+      ],
+      "narration": "Persistent breakdowns in online booking and communication were resolved by automating appointment processing and rescheduling with message queues, ensuring real-time updates via SMS and email even during peak load, preventing data loss and restoring access."
+    },
+    {
+      "pain_label": "Excessive and unexplained wait times with no updates",
+      "problem": "Prolonged delays in emergency, outpatient, and diagnostic services occur without communication, worsening patient health and trust.",
+      "evidence": "Wait 3 hours for a consultation for 200€ and still not get it.",
+      "solution": "Automatically processes appointment requests, reschedules due to system failures, and sends real-time updates via SMS and email using message queues to prevent data loss during peak load, ensuring timely access even during outages.",
+      "solution_element": "Appointment Scheduling and Notification Engine",
+      "impact_point_eur": 296180.69,
+      "impact_low_eur": 25650.0,
+      "impact_high_eur": 3420000.0,
+      "channels": [
+        "retention",
+        "reputation",
+        "acquisition"
+      ],
+      "narration": "Prolonged delays without communication were eliminated by automating appointment rescheduling and sending real-time updates through message queues, maintaining timely access during outages and reducing patient frustration."
+    },
+    {
+      "pain_label": "Unprofessional conduct and poor staff behavior",
+      "problem": "Staff consistently display rudeness, dismissiveness, and unprofessionalism, undermining patient dignity and eroding trust in care delivery.",
+      "evidence": "The reception lady was very rude with us, disrespecting our situation and making us very stressed.",
+      "solution": "Collects and analyzes patient feedback and incident reports in real time, triggers alerts for repeated complaints of unprofessional behavior, and routes them to designated supervisors for immediate intervention, reducing recurrence through accountability.",
+      "solution_element": "Staff Conduct and Feedback Monitoring System",
+      "impact_point_eur": 171473.03,
+      "impact_low_eur": 14850.0,
+      "impact_high_eur": 1980000.0,
+      "channels": [
+        "retention",
+        "reputation",
+        "acquisition"
+      ],
+      "narration": "Recurring complaints of unprofessionalism were addressed by analyzing patient feedback in real time, triggering alerts for repeated incidents, and routing them to supervisors for immediate intervention, improving accountability and care quality."
+    }
+  ],
+  "escalated": [],
+  "net_recoverable_eur": 1377568.84,
+  "recoverable_low_eur": 120600.0,
+  "recoverable_high_eur": 16080000.0,
+  "cta": "See how AI-driven accountability and resilient systems restored trust and recovered €1,378K in patient access at Centro Médico Teknon. — the AI knows exactly where its job ends and the human's begins",
+  "invariant": "the AI knows exactly where its job ends and the human's begins",
+  "flags": [
+    "COMPOSE QA: passed all grounding checks (attempt 1)"
+  ]
+}

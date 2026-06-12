@@ -1,0 +1,722 @@
+{
+  "currency": "EUR",
+  "method": [
+    "Infonomics (Laney): IVI/BVI foundational + EVI financial; T/t=3.0/1.0",
+    "timeliness from 75 dated reviews",
+    "Scarcity set constant 1.0 (proprietary VoC); UsefulLife≈Timeliness (no separate decay signal)",
+    "Remediation cost subtracted ONCE at portfolio level (one-time, solution-wide), not per issue"
+  ],
+  "issues": [
+    {
+      "pain_label": "Unprofessional staff behavior",
+      "scope": "addressable",
+      "channels": [
+        "reputation",
+        "acquisition",
+        "retention"
+      ],
+      "ivi": 0.0216,
+      "bvi": 0.0216,
+      "terms": {
+        "validity": 1.0,
+        "coverage": 0.102,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": 1350.0,
+      "evi_high_eur": 180000.0,
+      "evi_point_eur": 15588.46,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "confidence": "grounded",
+      "drivers": [
+        "diagnosis.frequency",
+        "bvi",
+        "evi"
+      ],
+      "needs": []
+    },
+    {
+      "pain_label": "Long wait times",
+      "scope": "addressable",
+      "channels": [
+        "retention",
+        "reputation",
+        "acquisition"
+      ],
+      "ivi": 0.0173,
+      "bvi": 0.0173,
+      "terms": {
+        "validity": 1.0,
+        "coverage": 0.0816,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": 1080.0,
+      "evi_high_eur": 144000.0,
+      "evi_point_eur": 12470.77,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "confidence": "grounded",
+      "drivers": [
+        "diagnosis.frequency",
+        "bvi",
+        "evi"
+      ],
+      "needs": []
+    },
+    {
+      "pain_label": "Poor appointment management",
+      "scope": "addressable",
+      "channels": [
+        "acquisition",
+        "retention",
+        "wallet_share"
+      ],
+      "ivi": 0.0173,
+      "bvi": 0.0173,
+      "terms": {
+        "validity": 1.0,
+        "coverage": 0.0816,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": 1080.0,
+      "evi_high_eur": 144000.0,
+      "evi_point_eur": 12470.77,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "confidence": "grounded",
+      "drivers": [
+        "diagnosis.frequency",
+        "bvi",
+        "evi"
+      ],
+      "needs": []
+    },
+    {
+      "pain_label": "Lack of transparency",
+      "scope": "addressable",
+      "channels": [
+        "reputation"
+      ],
+      "ivi": 0.013,
+      "bvi": 0.013,
+      "terms": {
+        "validity": 1.0,
+        "coverage": 0.0612,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": 540.0,
+      "evi_high_eur": 108000.0,
+      "evi_point_eur": 7636.75,
+      "attribution_low": 0.1,
+      "attribution_high": 0.4,
+      "confidence": "grounded",
+      "drivers": [
+        "diagnosis.frequency",
+        "bvi",
+        "evi"
+      ],
+      "needs": []
+    },
+    {
+      "pain_label": "Unprofessional staff behavior and poor service attitude",
+      "scope": "addressable",
+      "channels": [
+        "reputation"
+      ],
+      "ivi": 0.013,
+      "bvi": 0.013,
+      "terms": {
+        "validity": 1.0,
+        "coverage": 0.0612,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": 540.0,
+      "evi_high_eur": 108000.0,
+      "evi_point_eur": 7636.75,
+      "attribution_low": 0.1,
+      "attribution_high": 0.4,
+      "confidence": "grounded",
+      "drivers": [
+        "diagnosis.frequency",
+        "bvi",
+        "evi"
+      ],
+      "needs": []
+    },
+    {
+      "pain_label": "Inadequate or incorrect medical treatment",
+      "scope": "out_of_scope",
+      "channels": [
+        "reputation",
+        "operational",
+        "wallet_share"
+      ],
+      "ivi": 0.013,
+      "bvi": 0.0039,
+      "terms": {
+        "validity": 1.0,
+        "coverage": 0.0612,
+        "relevance": 0.3,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": 810.0,
+      "evi_high_eur": 108000.0,
+      "evi_point_eur": 9353.07,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "confidence": "grounded",
+      "drivers": [
+        "diagnosis.frequency",
+        "bvi",
+        "evi"
+      ],
+      "needs": []
+    },
+    {
+      "pain_label": "Refund and payment processing failures",
+      "scope": "addressable",
+      "channels": [
+        "wallet_share",
+        "reputation",
+        "retention"
+      ],
+      "ivi": 0.0087,
+      "bvi": 0.0087,
+      "terms": {
+        "validity": 1.0,
+        "coverage": 0.0408,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": 540.0,
+      "evi_high_eur": 72000.0,
+      "evi_point_eur": 6235.38,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "confidence": "grounded",
+      "drivers": [
+        "diagnosis.frequency",
+        "bvi",
+        "evi"
+      ],
+      "needs": []
+    },
+    {
+      "pain_label": "Lack of communication and follow-up",
+      "scope": "addressable",
+      "channels": [
+        "retention",
+        "reputation",
+        "acquisition"
+      ],
+      "ivi": 0.0087,
+      "bvi": 0.0087,
+      "terms": {
+        "validity": 1.0,
+        "coverage": 0.0408,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": 540.0,
+      "evi_high_eur": 72000.0,
+      "evi_point_eur": 6235.38,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "confidence": "grounded",
+      "drivers": [
+        "diagnosis.frequency",
+        "bvi",
+        "evi"
+      ],
+      "needs": []
+    },
+    {
+      "pain_label": "Misleading online booking and testing logistics",
+      "scope": "addressable",
+      "channels": [
+        "acquisition",
+        "retention",
+        "wallet_share"
+      ],
+      "ivi": 0.0087,
+      "bvi": 0.0087,
+      "terms": {
+        "validity": 1.0,
+        "coverage": 0.0408,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": 540.0,
+      "evi_high_eur": 72000.0,
+      "evi_point_eur": 6235.38,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "confidence": "grounded",
+      "drivers": [
+        "diagnosis.frequency",
+        "bvi",
+        "evi"
+      ],
+      "needs": []
+    },
+    {
+      "pain_label": "Misleading appointments",
+      "scope": "addressable",
+      "channels": [
+        "acquisition",
+        "retention",
+        "wallet_share"
+      ],
+      "ivi": 0.0087,
+      "bvi": 0.0087,
+      "terms": {
+        "validity": 1.0,
+        "coverage": 0.0408,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": 540.0,
+      "evi_high_eur": 72000.0,
+      "evi_point_eur": 6235.38,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "confidence": "grounded",
+      "drivers": [
+        "diagnosis.frequency",
+        "bvi",
+        "evi"
+      ],
+      "needs": []
+    },
+    {
+      "pain_label": "Misleading or hidden pricing",
+      "scope": "addressable",
+      "channels": [
+        "acquisition",
+        "wallet_share",
+        "reputation"
+      ],
+      "ivi": 0.0058,
+      "bvi": 0.0058,
+      "terms": {
+        "validity": 0.667,
+        "coverage": 0.0408,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": 540.0,
+      "evi_high_eur": 72000.0,
+      "evi_point_eur": 6235.38,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "confidence": "grounded",
+      "drivers": [
+        "diagnosis.frequency",
+        "bvi",
+        "evi"
+      ],
+      "needs": []
+    },
+    {
+      "pain_label": "Delayed test results",
+      "scope": "addressable",
+      "channels": [
+        "reputation",
+        "retention",
+        "wallet_share"
+      ],
+      "ivi": 0.0058,
+      "bvi": 0.0058,
+      "terms": {
+        "validity": 0.667,
+        "coverage": 0.0408,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": 540.0,
+      "evi_high_eur": 72000.0,
+      "evi_point_eur": 6235.38,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "confidence": "grounded",
+      "drivers": [
+        "diagnosis.frequency",
+        "bvi",
+        "evi"
+      ],
+      "needs": []
+    },
+    {
+      "pain_label": "Unprofessional staff",
+      "scope": "addressable",
+      "channels": [
+        "reputation"
+      ],
+      "ivi": 0.0058,
+      "bvi": 0.0058,
+      "terms": {
+        "validity": 0.667,
+        "coverage": 0.0408,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": 540.0,
+      "evi_high_eur": 72000.0,
+      "evi_point_eur": 6235.38,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "confidence": "grounded",
+      "drivers": [
+        "diagnosis.frequency",
+        "bvi",
+        "evi"
+      ],
+      "needs": []
+    },
+    {
+      "pain_label": "Unethical sales practices",
+      "scope": "addressable",
+      "channels": [
+        "wallet_share",
+        "reputation",
+        "acquisition"
+      ],
+      "ivi": 0.0058,
+      "bvi": 0.0058,
+      "terms": {
+        "validity": 0.667,
+        "coverage": 0.0408,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": 360.0,
+      "evi_high_eur": 72000.0,
+      "evi_point_eur": 5091.17,
+      "attribution_low": 0.1,
+      "attribution_high": 0.4,
+      "confidence": "grounded",
+      "drivers": [
+        "diagnosis.frequency",
+        "bvi",
+        "evi"
+      ],
+      "needs": []
+    },
+    {
+      "pain_label": "Lack of transparency in pricing and policies",
+      "scope": "addressable",
+      "channels": [
+        "reputation"
+      ],
+      "ivi": 0.0058,
+      "bvi": 0.0058,
+      "terms": {
+        "validity": 0.667,
+        "coverage": 0.0408,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": 540.0,
+      "evi_high_eur": 72000.0,
+      "evi_point_eur": 6235.38,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "confidence": "grounded",
+      "drivers": [
+        "diagnosis.frequency",
+        "bvi",
+        "evi"
+      ],
+      "needs": []
+    },
+    {
+      "pain_label": "Poor appointment management and communication",
+      "scope": "addressable",
+      "channels": [
+        "reputation"
+      ],
+      "ivi": 0.0058,
+      "bvi": 0.0058,
+      "terms": {
+        "validity": 0.667,
+        "coverage": 0.0408,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": 360.0,
+      "evi_high_eur": 72000.0,
+      "evi_point_eur": 5091.17,
+      "attribution_low": 0.1,
+      "attribution_high": 0.4,
+      "confidence": "grounded",
+      "drivers": [
+        "diagnosis.frequency",
+        "bvi",
+        "evi"
+      ],
+      "needs": []
+    },
+    {
+      "pain_label": "Failure to deliver promised services",
+      "scope": "addressable",
+      "channels": [
+        "wallet_share",
+        "retention",
+        "reputation"
+      ],
+      "ivi": 0.0029,
+      "bvi": 0.0029,
+      "terms": {
+        "validity": 0.667,
+        "coverage": 0.0204,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": 270.0,
+      "evi_high_eur": 36000.0,
+      "evi_point_eur": 3117.69,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "confidence": "grounded",
+      "drivers": [
+        "diagnosis.frequency",
+        "bvi",
+        "evi"
+      ],
+      "needs": []
+    },
+    {
+      "pain_label": "Inconsistent treatment coordination and workflow",
+      "scope": "addressable",
+      "channels": [
+        "operational",
+        "retention",
+        "wallet_share"
+      ],
+      "ivi": 0.0029,
+      "bvi": 0.0029,
+      "terms": {
+        "validity": 0.667,
+        "coverage": 0.0204,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": 270.0,
+      "evi_high_eur": 36000.0,
+      "evi_point_eur": 3117.69,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "confidence": "grounded",
+      "drivers": [
+        "diagnosis.frequency",
+        "bvi",
+        "evi"
+      ],
+      "needs": []
+    },
+    {
+      "pain_label": "Unresolved refunds",
+      "scope": "addressable",
+      "channels": [
+        "reputation"
+      ],
+      "ivi": 0.0014,
+      "bvi": 0.0014,
+      "terms": {
+        "validity": 0.333,
+        "coverage": 0.0204,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": 270.0,
+      "evi_high_eur": 36000.0,
+      "evi_point_eur": 3117.69,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "confidence": "grounded",
+      "drivers": [
+        "diagnosis.frequency",
+        "bvi",
+        "evi"
+      ],
+      "needs": []
+    },
+    {
+      "pain_label": "Poor communication",
+      "scope": "addressable",
+      "channels": [
+        "retention",
+        "reputation",
+        "acquisition"
+      ],
+      "ivi": 0.0014,
+      "bvi": 0.0014,
+      "terms": {
+        "validity": 0.333,
+        "coverage": 0.0204,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": 270.0,
+      "evi_high_eur": 36000.0,
+      "evi_point_eur": 3117.69,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "confidence": "grounded",
+      "drivers": [
+        "diagnosis.frequency",
+        "bvi",
+        "evi"
+      ],
+      "needs": []
+    },
+    {
+      "pain_label": "Overpriced services",
+      "scope": "addressable",
+      "channels": [
+        "wallet_share",
+        "acquisition",
+        "reputation"
+      ],
+      "ivi": 0.0014,
+      "bvi": 0.0014,
+      "terms": {
+        "validity": 0.333,
+        "coverage": 0.0204,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": 270.0,
+      "evi_high_eur": 36000.0,
+      "evi_point_eur": 3117.69,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "confidence": "grounded",
+      "drivers": [
+        "diagnosis.frequency",
+        "bvi",
+        "evi"
+      ],
+      "needs": []
+    },
+    {
+      "pain_label": "Inconsistent or conflicting medical advice",
+      "scope": "out_of_scope",
+      "channels": [
+        "reputation",
+        "operational",
+        "wallet_share"
+      ],
+      "ivi": 0.0029,
+      "bvi": 0.0009,
+      "terms": {
+        "validity": 0.667,
+        "coverage": 0.0204,
+        "relevance": 0.3,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": 270.0,
+      "evi_high_eur": 36000.0,
+      "evi_point_eur": 3117.69,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "confidence": "grounded",
+      "drivers": [
+        "diagnosis.frequency",
+        "bvi",
+        "evi"
+      ],
+      "needs": []
+    },
+    {
+      "pain_label": "Incompetent medical care",
+      "scope": "out_of_scope",
+      "channels": [
+        "reputation",
+        "operational",
+        "wallet_share"
+      ],
+      "ivi": 0.0014,
+      "bvi": 0.0004,
+      "terms": {
+        "validity": 0.333,
+        "coverage": 0.0204,
+        "relevance": 0.3,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": 270.0,
+      "evi_high_eur": 36000.0,
+      "evi_point_eur": 3117.69,
+      "attribution_low": 0.15,
+      "attribution_high": 0.4,
+      "confidence": "grounded",
+      "drivers": [
+        "diagnosis.frequency",
+        "bvi",
+        "evi"
+      ],
+      "needs": []
+    }
+  ],
+  "recoverable_evi_point_eur": 131457.33,
+  "recoverable_evi_low_eur": 10980.0,
+  "recoverable_evi_high_eur": 1584000.0,
+  "remediation_cost_eur": 15000.0,
+  "net_recoverable_evi_eur": 116457.33,
+  "problem_evi_point_eur": 147045.78,
+  "sources": [],
+  "flags": [
+    "QUANTIFY: attribution is a conservative model default, not sourced — wire a ResearchClient or supply measured PVI to harden it."
+  ]
+}

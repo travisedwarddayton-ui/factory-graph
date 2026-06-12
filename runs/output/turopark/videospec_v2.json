@@ -1,0 +1,235 @@
+{
+  "videos": [
+    {
+      "cut": "private",
+      "aspect": "4:5",
+      "title": "Turó Park Clinic: Cutting Wait Times and Recovering €118K in Patient Trust",
+      "script": "A medical clinic plagued by long waits, unprofessional staff, and hidden fees lost patients—and revenue—until AI fixed the system. Turó Park Clinic reduced patient wait times by eliminating double-booking and enforcing strict appointment adherence through real-time availability sync, automatic conflict rejection, and multi-channel appointment confirmations and reminders. By automatically logging and flagging patient complaints about staff behavior, the clinic now triggers supervisor alerts and mandatory retraining for repeat offenders, ensuring consistent accountability and professional standards. Turó Park Clinic now displays exact, itemized service costs—including all potential add-ons—before any appointment is confirmed, preventing bookings if pricing isn’t fully visible and eliminating surprise charges. Across these, that's about €118K recoverable. See how AI restored trust and recovered €118K in patient confidence—book your free clinic audit today. — the AI knows exactly where its job ends and the human's begins",
+      "segments": [
+        {
+          "role": "cold_open",
+          "scene": "beach",
+          "voice": "A medical clinic plagued by long waits, unprofessional staff, and hidden fees lost patients—and revenue—until AI fixed the system.",
+          "on_screen": "talking-head + lower-third",
+          "seconds": 7.6
+        },
+        {
+          "role": "solution",
+          "scene": "screen_demo",
+          "voice": "Turó Park Clinic reduced patient wait times by eliminating double-booking and enforcing strict appointment adherence through real-time availability sync, automatic conflict rejection, and multi-channel appointment confirmations and reminders.",
+          "on_screen": "pull-quote: \"every time I come there for a check up or treatment i have to wait at least 30 mins!!!\"  |  highlight node: Appointment Scheduling and Coordination System",
+          "seconds": 14.2
+        },
+        {
+          "role": "solution",
+          "scene": "screen_demo",
+          "voice": "By automatically logging and flagging patient complaints about staff behavior, the clinic now triggers supervisor alerts and mandatory retraining for repeat offenders, ensuring consistent accountability and professional standards.",
+          "on_screen": "pull-quote: \"the receptionist giggled and we’re not very nice to me\"  |  highlight node: Staff Conduct Monitoring and Feedback Loop",
+          "seconds": 14.2
+        },
+        {
+          "role": "solution",
+          "scene": "screen_demo",
+          "voice": "Turó Park Clinic now displays exact, itemized service costs—including all potential add-ons—before any appointment is confirmed, preventing bookings if pricing isn’t fully visible and eliminating surprise charges.",
+          "on_screen": "pull-quote: \"The price of 110Euros was 40Euros more than the next day\"  |  highlight node: Upfront Pricing and Cost Disclosure Engine",
+          "seconds": 13.8
+        },
+        {
+          "role": "impact",
+          "scene": "graph",
+          "voice": "Across these, that's about €118K recoverable.",
+          "on_screen": "before/after funnel",
+          "seconds": 2.4
+        },
+        {
+          "role": "cta",
+          "scene": "beach",
+          "voice": "See how AI restored trust and recovered €118K in patient confidence—book your free clinic audit today. — the AI knows exactly where its job ends and the human's begins",
+          "on_screen": "talking-head + booking link",
+          "seconds": 11.6
+        }
+      ],
+      "composition": {
+        "project_name": "Turó-Park-private",
+        "add_compositions": [
+          {
+            "name": "Turó-Park-private",
+            "width": 1080,
+            "height": 1350,
+            "frame_rate": 30,
+            "clips": [
+              {
+                "role": "cold_open",
+                "scene": "beach",
+                "media": "<beach>",
+                "caption_from": "narration",
+                "overlay": "talking-head + lower-third",
+                "seconds": 7.6
+              },
+              {
+                "role": "solution",
+                "scene": "screen_demo",
+                "media": "<screen_demo>",
+                "caption_from": "narration",
+                "overlay": "pull-quote: \"every time I come there for a check up or treatment i have to wait at least 30 mins!!!\"  |  highlight node: Appointment Scheduling and Coordination System",
+                "seconds": 14.2
+              },
+              {
+                "role": "solution",
+                "scene": "screen_demo",
+                "media": "<screen_demo>",
+                "caption_from": "narration",
+                "overlay": "pull-quote: \"the receptionist giggled and we’re not very nice to me\"  |  highlight node: Staff Conduct Monitoring and Feedback Loop",
+                "seconds": 14.2
+              },
+              {
+                "role": "solution",
+                "scene": "screen_demo",
+                "media": "<screen_demo>",
+                "caption_from": "narration",
+                "overlay": "pull-quote: \"The price of 110Euros was 40Euros more than the next day\"  |  highlight node: Upfront Pricing and Cost Disclosure Engine",
+                "seconds": 13.8
+              },
+              {
+                "role": "impact",
+                "scene": "graph",
+                "media": "<graph>",
+                "caption_from": "narration",
+                "overlay": "before/after funnel",
+                "seconds": 2.4
+              },
+              {
+                "role": "cta",
+                "scene": "beach",
+                "media": "<beach>",
+                "caption_from": "narration",
+                "overlay": "talking-head + booking link",
+                "seconds": 11.6
+              }
+            ]
+          }
+        ],
+        "_note": "media keys are placeholders for Taildrop b-roll + screen captures; bind before render"
+      },
+      "underlord_prompt": "Edit a 4:5 ~54-75s vertical LinkedIn video. One pass: remove filler words and dead air; tighten to 54-75s. Apply Studio Sound to all spoken clips. Burn in karaoke captions (must read with sound off), brand lower-third. Show each customer quote as a large pull-quote overlay ~3s. During each solution beat, highlight the matching component on the architecture graph. Warm Mediterranean grade; ambient bed under b-roll only. Hold the closing line on screen 3s.",
+      "duration_est_s": 63.8
+    },
+    {
+      "cut": "public",
+      "aspect": "4:5",
+      "title": "A medical clinic: Cutting Wait Times and Recovering €118K in Patient Trust",
+      "script": "A medical clinic plagued by long waits, unprofessional staff, and hidden fees lost patients—and revenue—until AI fixed the system. a medical clinic reduced patient wait times by eliminating double-booking and enforcing strict appointment adherence through real-time availability sync, automatic conflict rejection, and multi-channel appointment confirmations and reminders. By automatically logging and flagging patient complaints about staff behavior, the clinic now triggers supervisor alerts and mandatory retraining for repeat offenders, ensuring consistent accountability and professional standards. a medical clinic now displays exact, itemized service costs—including all potential add-ons—before any appointment is confirmed, preventing bookings if pricing isn’t fully visible and eliminating surprise charges. Across these, that's about €118K recoverable. See how AI restored trust and recovered €118K in patient confidence—book your free clinic audit today. — the AI knows exactly where its job ends and the human's begins",
+      "segments": [
+        {
+          "role": "cold_open",
+          "scene": "beach",
+          "voice": "A medical clinic plagued by long waits, unprofessional staff, and hidden fees lost patients—and revenue—until AI fixed the system.",
+          "on_screen": "talking-head + lower-third",
+          "seconds": 7.6
+        },
+        {
+          "role": "solution",
+          "scene": "screen_demo",
+          "voice": "a medical clinic reduced patient wait times by eliminating double-booking and enforcing strict appointment adherence through real-time availability sync, automatic conflict rejection, and multi-channel appointment confirmations and reminders.",
+          "on_screen": "pull-quote: \"every time I come there for a check up or treatment i have to wait at least 30 mins!!!\"  |  highlight node: Appointment Scheduling and Coordination System",
+          "seconds": 14.2
+        },
+        {
+          "role": "solution",
+          "scene": "screen_demo",
+          "voice": "By automatically logging and flagging patient complaints about staff behavior, the clinic now triggers supervisor alerts and mandatory retraining for repeat offenders, ensuring consistent accountability and professional standards.",
+          "on_screen": "pull-quote: \"the receptionist giggled and we’re not very nice to me\"  |  highlight node: Staff Conduct Monitoring and Feedback Loop",
+          "seconds": 14.2
+        },
+        {
+          "role": "solution",
+          "scene": "screen_demo",
+          "voice": "a medical clinic now displays exact, itemized service costs—including all potential add-ons—before any appointment is confirmed, preventing bookings if pricing isn’t fully visible and eliminating surprise charges.",
+          "on_screen": "pull-quote: \"The price of 110Euros was 40Euros more than the next day\"  |  highlight node: Upfront Pricing and Cost Disclosure Engine",
+          "seconds": 13.8
+        },
+        {
+          "role": "impact",
+          "scene": "graph",
+          "voice": "Across these, that's about €118K recoverable.",
+          "on_screen": "before/after funnel",
+          "seconds": 2.4
+        },
+        {
+          "role": "cta",
+          "scene": "beach",
+          "voice": "See how AI restored trust and recovered €118K in patient confidence—book your free clinic audit today. — the AI knows exactly where its job ends and the human's begins",
+          "on_screen": "talking-head + booking link",
+          "seconds": 11.6
+        }
+      ],
+      "composition": {
+        "project_name": "Turó-Park-public",
+        "add_compositions": [
+          {
+            "name": "Turó-Park-public",
+            "width": 1080,
+            "height": 1350,
+            "frame_rate": 30,
+            "clips": [
+              {
+                "role": "cold_open",
+                "scene": "beach",
+                "media": "<beach>",
+                "caption_from": "narration",
+                "overlay": "talking-head + lower-third",
+                "seconds": 7.6
+              },
+              {
+                "role": "solution",
+                "scene": "screen_demo",
+                "media": "<screen_demo>",
+                "caption_from": "narration",
+                "overlay": "pull-quote: \"every time I come there for a check up or treatment i have to wait at least 30 mins!!!\"  |  highlight node: Appointment Scheduling and Coordination System",
+                "seconds": 14.2
+              },
+              {
+                "role": "solution",
+                "scene": "screen_demo",
+                "media": "<screen_demo>",
+                "caption_from": "narration",
+                "overlay": "pull-quote: \"the receptionist giggled and we’re not very nice to me\"  |  highlight node: Staff Conduct Monitoring and Feedback Loop",
+                "seconds": 14.2
+              },
+              {
+                "role": "solution",
+                "scene": "screen_demo",
+                "media": "<screen_demo>",
+                "caption_from": "narration",
+                "overlay": "pull-quote: \"The price of 110Euros was 40Euros more than the next day\"  |  highlight node: Upfront Pricing and Cost Disclosure Engine",
+                "seconds": 13.8
+              },
+              {
+                "role": "impact",
+                "scene": "graph",
+                "media": "<graph>",
+                "caption_from": "narration",
+                "overlay": "before/after funnel",
+                "seconds": 2.4
+              },
+              {
+                "role": "cta",
+                "scene": "beach",
+                "media": "<beach>",
+                "caption_from": "narration",
+                "overlay": "talking-head + booking link",
+                "seconds": 11.6
+              }
+            ]
+          }
+        ],
+        "_note": "media keys are placeholders for Taildrop b-roll + screen captures; bind before render"
+      },
+      "underlord_prompt": "Edit a 4:5 ~54-75s vertical LinkedIn video. One pass: remove filler words and dead air; tighten to 54-75s. Apply Studio Sound to all spoken clips. Burn in karaoke captions (must read with sound off), brand lower-third. Show each customer quote as a large pull-quote overlay ~3s. During each solution beat, highlight the matching component on the architecture graph. Warm Mediterranean grade; ambient bed under b-roll only. Hold the closing line on screen 3s.",
+      "duration_est_s": 63.8
+    }
+  ],
+  "flags": [
+    "PRODUCE: passed gate (private+public, anonymized, grounded)"
+  ]
+}

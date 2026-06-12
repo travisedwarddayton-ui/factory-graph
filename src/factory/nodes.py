@@ -21,13 +21,12 @@ def diagnose(state: FactoryState) -> dict:
 
     Loads the complaint corpus from state.source_ref and runs the sub-graph with this
     run's diagnose params (carried on the graph). Idempotent (deterministic + hashed)."""
-    from .diagnose import build_diagnose_graph, load_complaints
-    p = state.params.diagnose
+    from .diagnose import build_diagnose_graph, load_complaints, clinic_frontdesk
+    config = state.params.diagnose or clinic_frontdesk()   # per-segment pack loaded here, not in the nodes
     out = build_diagnose_graph().invoke({
         "source_ref": state.source_ref,
         "reviews": load_complaints(state.source_ref),
-        "min_frequency": p.min_frequency, "coverage_floor": p.coverage_floor,
-        "max_refine": p.max_refine,
+        "config": config,
     })
     return {"diagnosis": out["clusters"]}
 

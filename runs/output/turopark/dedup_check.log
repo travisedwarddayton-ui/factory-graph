@@ -1,0 +1,35 @@
+===== DIAGNOSE (deduped) =====
+loaded 414 raw reviews; running diagnose() against qwen3-30b …
+
+pains: 23  coverage: 0.573  issues: none
+  • [addressable] Unprofessional staff behavior  (freq=5, sev=high)  → "Receptionists and front-desk staff are described as rude, dismissive, and unhelpful, with some exhibiting unprofessional conduct such as giggling or ignoring messages."
+  • [addressable] Long wait times  (freq=4, sev=high)  → "Patients routinely wait 30 minutes or more past their scheduled appointment time, with no communication or apology."
+  • [addressable] Poor appointment management  (freq=4, sev=high)  → "Clinic staff fail to honor scheduled appointments, double-book time slots, or cancel without notice, leading to wasted patient time and travel."
+  • [out_of_scope] Inadequate or incorrect medical treatment  (freq=3, sev=high)  → "Patients report receiving substandard or incorrect medical care, including improper root canals, incorrect vaccinations, and failure to diagnose or treat underlying conditions."
+  • [addressable] Lack of transparency  (freq=3, sev=medium)  → "Clinic fails to provide quotes, invoices, or clear information about services and pricing."
+  • [addressable] Unprofessional staff behavior and poor service attitude  (freq=3, sev=medium)  → "Patients report poor interpersonal treatment, dismissive attitudes, and lack of empathy from staff, especially during high-pressure or urgent situations."
+  • [addressable] Refund and payment processing failures  (freq=2, sev=high)  → "Patients report being unable to get refunds after canceling appointments, with staff repeatedly failing to process returns despite multiple requests and providing card details."
+  • [addressable] Misleading or hidden pricing  (freq=2, sev=high)  → "Clinic fails to provide transparent pricing upfront, leading to surprise charges and accusations of price gouging."
+  • [addressable] Lack of communication and follow-up  (freq=2, sev=high)  → "Patients report being ignored via WhatsApp, email, or phone, with no response to urgent inquiries or appointment confirmations."
+  • [addressable] Misleading online booking and testing logistics  (freq=2, sev=high)  → "Patients are misled into believing they have a reserved time slot, only to be directed to stand in long queues at external labs without prior notice."
+  • [addressable] Delayed test results  (freq=2, sev=high)  → "Patients are misled by advertised 15-minute result times, but actual results take up to 16 days."
+  • [addressable] Misleading appointments  (freq=2, sev=high)  → "Online appointments are not honored; patients are forced to queue with walk-ins despite booking."
+  • [addressable] Unprofessional staff  (freq=2, sev=high)  → "Receptionists and doctors are described as rude, dismissive, and unresponsive to patient concerns."
+  • [addressable] Unethical sales practices  (freq=2, sev=medium)  → "Staff attempt to upsell treatments or services without patient consent, including cosmetic offers."
+  • [addressable] Lack of transparency in pricing and policies  (freq=2, sev=high)  → "Clinic fails to clearly communicate pricing, treatment plans, or internal policies before services are rendered, leading to financial shock and confusion."
+  • [addressable] Poor appointment management and communication  (freq=2, sev=medium)  → "Patients experience rescheduled appointments without notification, long wait times despite booking, and inconsistent adherence to scheduled times."
+  • [out_of_scope] Inconsistent or conflicting medical advice  (freq=1, sev=high)  → "Patients report receiving contradictory diagnoses and prescriptions from different doctors, with no testing to confirm treatment decisions."
+  • [addressable] Failure to deliver promised services  (freq=1, sev=high)  → "Patients report being charged for services that were not delivered, such as online consultations that result in only a Paracetamol prescription."
+  • [addressable] Unresolved refunds  (freq=1, sev=high)  → "Customers report no refund after canceled services despite repeated communication."
+  • [addressable] Poor communication  (freq=1, sev=high)  → "Staff fail to respond to emails and calls, even when messages are acknowledged."
+  • [addressable] Overpriced services  (freq=1, sev=high)  → "Patients report excessive charges for basic consultations and treatments, with no justification."
+  • [out_of_scope] Incompetent medical care  (freq=1, sev=high)  → "Patients report misdiagnosis, ineffective treatment, and lack of follow-up, including missed pregnancy diagnosis."
+  • [addressable] Inconsistent treatment coordination and workflow  (freq=1, sev=high)  → "Patients are referred between multiple staff members without clear explanation, leading to delays, repeated appointments, and increased costs."
+
+OUTPUT FILE:
+/mnt/projects/dev/factory-graph/runs/output/turopark/diagnose_v2.json
+
+===== QUANTIFY QA (corrected total) =====
+QA RESULT: PASSED — 22 issues, net recoverable €132,933
+QA flag: QUANTIFY QA: passed all consistency checks (attempt 1)
+hard invariants re-checked: ALL TRUE

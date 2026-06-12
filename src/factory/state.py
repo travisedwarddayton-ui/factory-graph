@@ -43,6 +43,7 @@ class PainCluster(BaseModel):
     severity: str
     evidence: list[Evidence]
     scope: str = "operational"   # operational (front-desk, our lane) | clinical (escalate)
+    finding: str = ""            # the distilled diagnostic a consultant SAYS (not a read-aloud)
 
 
 # --------------------------------------------------------------------------- #
@@ -86,6 +87,7 @@ class MoneyModel(BaseModel):
     assumptions: list[str] = Field(default_factory=list)
     levers: list[EconomicLever] = Field(default_factory=list)
     annual_value_eur: float | None = None
+    uplift_pct: float | None = None     # computed onboarding uplift (fraction), for spoken copy
     # headline must be COMPUTED from the levers/formula, never asserted:
     headline: str = ""
     headline_provenance: list[str] = Field(default_factory=list)   # lever names it derives from
@@ -106,8 +108,23 @@ class TargetProfile(BaseModel):
     new_patient_ltv_eur: float = 4500.0         # directional (US benchmark) until provided
 
 
-class DiagnoseParams(BaseModel):
-    """DIAGNOSE sub-graph parameters — carried on the factory graph, not hardcoded."""
+class PainCategory(BaseModel):
+    """One pain category — SEGMENT CONTENT, not factory code."""
+    id: str
+    label: str
+    severity: str
+    scope: str = "operational"      # operational | clinical
+    keywords: list[str] = Field(default_factory=list)
+    finding: str = ""
+    anchors: list[str] = Field(default_factory=list)
+
+
+class DiagnoseConfig(BaseModel):
+    """Per-segment DIAGNOSE content — the 'material' the invariant nodes run on.
+    Taxonomy + refine hints + thresholds all live here. Swap it for a new segment;
+    the DIAGNOSE nodes do not change. Empty default = no content (caller must load a pack)."""
+    categories: list[PainCategory] = Field(default_factory=list)
+    residual_hints: dict[str, list[str]] = Field(default_factory=dict)
     min_frequency: int = 3
     coverage_floor: float = 0.60
     max_refine: int = 1
@@ -142,24 +159,25 @@ class ProduceTemplate(BaseModel):
     # (their complaint → why it happens → the mechanism → the outcome). One per fixed pain.
     education_intro: str = "Here's the fix on paper — one node per problem."
     education_depth: int = 3        # walk the top-N pains by frequency (param, not code)
+    # Each beat = {finding} (the distilled diagnostic, spoken) + the mechanism. No read-aloud.
     education_beats: dict[str, str] = Field(default_factory=lambda: {
-        "booking": ("Patients got the same slot — {quote}. That happens when a shared calendar lets "
-                    "two bookings grab one time. This holds the slot the moment it's offered, a real "
-                    "reservation, so a second patient can't take it."),
-        "communication": ("They wrote and heard nothing — {quote}. No human watches every channel in "
-                          "three languages at once. This answers in seconds, in their language, on every channel."),
-        "waiting_noshow": ("People waited or were never reminded — {quote}. Reminders are the one change "
-                          "the trials show cuts no-shows by about a third; this sends them automatically."),
-        "billing_refunds": ("Money turned into a fight — {quote}. Every price is quoted up front, and "
-                           "refund status is answered the moment they ask — no black hole."),
-        "staff_conduct": ("Reception set the wrong tone — {quote}. Every patient gets the same calm, "
-                         "instant handling, and real friction routes straight to a manager."),
+        "booking": ("{finding}. That happens when a shared calendar lets two bookings grab one time. "
+                    "This holds the slot the moment it's offered — a real reservation — so a second "
+                    "patient can't take it."),
+        "communication": ("{finding}. No human watches every channel in three languages at once. "
+                          "This answers in seconds, in their language, on every channel."),
+        "waiting_noshow": ("{finding}. Reminders are the one change the trials show cuts no-shows by "
+                          "about a third; this sends them automatically."),
+        "billing_refunds": ("{finding}. Every price is quoted up front, and refund status is answered "
+                           "the moment they ask — no black hole."),
+        "staff_conduct": ("{finding}. Every patient gets the same calm, instant handling, and real "
+                         "friction routes straight to a manager."),
     })
-    education_fallback: str = "{quote} — this node handles it directly."
+    education_fallback: str = "{finding}. This node handles it directly."
     closing: str = ("It all runs under EU health-data rules — nothing leaves Europe — and anything "
                     "clinical goes straight to your team: {invariant}.")
     impact: str = ("Same doctors, same demand — but the patients who used to leak away get caught: "
-                   "{headline}.")
+                   "{impact_phrase}.")
     cta_public: str = ("Built once, it runs in any clinic. If those reviews sound familiar, "
                        "the link's below.")
     cta_private: str = ("This one's built for you, {clinic} — your reviews, your languages. "
@@ -170,7 +188,7 @@ class ProduceTemplate(BaseModel):
 class FactoryParams(BaseModel):
     """All stage parameters, stored ON the factory graph so a new target = new data,
     not new code. This is the scale seam: swap params, rerun, get a new product."""
-    diagnose: DiagnoseParams = Field(default_factory=DiagnoseParams)
+    diagnose: DiagnoseConfig | None = None    # per-segment pack loaded by the factory (None → caller loads)
     target: TargetProfile = Field(default_factory=TargetProfile)
     compose: ComposeTemplate = Field(default_factory=ComposeTemplate)
     produce: ProduceTemplate = Field(default_factory=ProduceTemplate)
