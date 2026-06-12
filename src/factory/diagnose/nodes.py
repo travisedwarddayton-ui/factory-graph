@@ -61,7 +61,7 @@ def aggregate(state: DiagnoseState) -> dict:
     clusters: list[PainCluster] = []
     for cat in TAXONOMY:
         idxs = [i for i, ls in enumerate(state.labels) if cat.id in ls]
-        if len(idxs) < MIN_FREQUENCY:
+        if len(idxs) < state.min_frequency:
             continue
         members = sorted((state.reviews[i] for i in idxs),
                          key=lambda r: (r.rating, len(r.text), r.text))
@@ -80,8 +80,8 @@ def evaluate(state: DiagnoseState) -> dict:
     issues: list[str] = []
     if not any(c.scope == "operational" for c in state.clusters):
         issues.append("DIAGNOSE: no operational pain cluster above frequency floor")
-    if state.coverage < COVERAGE_FLOOR:
-        issues.append(f"DIAGNOSE: coverage {state.coverage} below floor {COVERAGE_FLOOR} "
+    if state.coverage < state.coverage_floor:
+        issues.append(f"DIAGNOSE: coverage {state.coverage} below floor {state.coverage_floor} "
                       f"(taxonomy may be missing a category for this segment)")
     return {"issues": issues}
 
@@ -102,6 +102,6 @@ def refine_residual(state: DiagnoseState) -> dict:
 def route_after_eval(state: DiagnoseState) -> str:
     if not state.issues:
         return "done"
-    if state.refine_count < MAX_REFINE:
+    if state.refine_count < state.max_refine:
         return "refine"
     return "done"   # coverage still low → emit clusters + the coverage issue, don't loop forever

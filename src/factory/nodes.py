@@ -32,11 +32,15 @@ def design_solution(state: FactoryState) -> dict:
 
 
 def research_economics(state: FactoryState) -> dict:
-    """Research most-probable real economics via the web; produce a CITED MoneyModel.
+    """QUANTIFY = f(diagnosis, design, target projection).
 
-    Binds web search/fetch + a money-model builder. Every EconomicLever must carry a
-    source — the economics gate rejects uncited levers (never invent numbers)."""
-    raise NotImplementedError("bind economics research (web, cited) → MoneyModel")
+    Uses both prior graphs (which pains exist; which the design fixes) and projects the
+    pinned INDEPENDENT/EU evidence levers onto this run's TARGET parameters
+    (state.params.target) — real numbers → high-confidence €; estimates → directional €.
+    Levers stay independent (gate-clean); directional inputs live in assumptions."""
+    from .quantify import build_money_model
+    mm = build_money_model(state.diagnosis, state.solution_spec, state.params.target)
+    return {"economics": mm}
 
 
 def compose_story(state: FactoryState) -> dict:
