@@ -67,6 +67,8 @@ _SYS = (
     "thresholds or parameter values (no '80%', no '12 hours') — say 'above a configured threshold'.\n"
     "5. The brand sign-off line, if given, is the CONSULTANT'S own line — never attribute it to the "
     "client as a quote.\n"
+    "6. Do NOT open with 'Here\u2019s what I\u2019d build' and never start consecutive sections with the "
+    "same words \u2014 vary every opening and LEAD FROM THE PROBLEM before proposing the fix.\n"
     "Output ONLY the spoken narration prose — plain text, no JSON, no heading, no stage directions."
 )
 
@@ -90,10 +92,13 @@ def _plan(diag: Diagnosis, arch: Architecture, quant: QuantifyModel,
                 pinned={"client": client or f"a {segment}", "segment": segment,
                         "review_total": review_total,
                         "net_recoverable_eur": quant.net_recoverable_evi_eur}),
-        Section(id="method", heading="The method", role="method", target_words=140,
-                on_screen="screen: the review corpus / pipeline diagram",
-                pinned={"review_total": review_total, "segment": segment,
-                        "pain_count": len(addressable), "quotes": top_quotes}),
+        Section(id="method", heading="Who this is, and the shape of the problem", role="method",
+                target_words=160, on_screen="screen: the customer + issue-category map",
+                pinned={"review_total": review_total, "customer_type": segment,
+                        "issue_categories": [p.label for p in addressable],
+                        "instruction": ("Identify the customer TYPE and scale, then LABEL the main "
+                                        "categories of issues found. Do NOT propose fixes here."),
+                        "quotes": top_quotes}),
     ]
     addressable.sort(key=lambda p: -(evi_by_pain.get(p.label).evi_point_eur or 0
                                      if evi_by_pain.get(p.label) else p.frequency))
