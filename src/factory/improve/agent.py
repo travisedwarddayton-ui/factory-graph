@@ -26,6 +26,8 @@ def _allowed_eur(quant):
 
 
 _FIX = {
+    "safety": ("Remove any serious allegation (consent/malpractice/negligence/injury/anesthesia/death/lawsuit). Keep the operational point (e.g. communication/coordination) WITHOUT the specific "
+               "allegation or named incident."),
     "ground": ("Remove every fabricated detail: NO rate framing ('each/per/every month/week/day'), "
                "NO number, %, multiplier, or quote that isn't in the pinned facts. Conditional voice."),
     "vary": ("Rewrite to LEAD FROM THE CUSTOMER PROBLEM with a FRESH opening — do NOT start with "
@@ -131,6 +133,8 @@ def make_improve_fn(diag, arch, quant, llm):
     def _axis_for(flag):
         if "vary" in flag:
             return "vary"
+        if "legal-risk" in flag:
+            return "safety"
         if "intro must" in flag:
             return "intro"
         return "ground"

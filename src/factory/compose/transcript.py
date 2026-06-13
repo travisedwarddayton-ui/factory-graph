@@ -84,7 +84,7 @@ def _plan(diag: Diagnosis, arch: Architecture, quant: QuantifyModel,
     quote_by_pain = {p.label: p.quotes for p in diag.pains}
     addressable = [p for p in diag.pains if p.scope == "addressable"]
     _top = max(addressable, key=lambda p: p.frequency, default=None)
-    top_quotes = (quote_by_pain.get(_top.label) or [])[:2] if _top else []
+    top_quotes = [q for q in (quote_by_pain.get(_top.label) or []) if not _ALLEGATION.search(q)][:2] if _top else []
 
     secs: list[Section] = [
         Section(id="cold_open", heading="Cold open", role="cold_open", target_words=70,
@@ -109,7 +109,7 @@ def _plan(diag: Diagnosis, arch: Architecture, quant: QuantifyModel,
             on_screen=f"pull-quotes + highlight component",
             pinned={
                 "problem": p.finding, "frequency": p.frequency,
-                "quotes": (quote_by_pain.get(p.label) or [])[:2],
+                "quotes": [q for q in (quote_by_pain.get(p.label) or []) if not _ALLEGATION.search(q)][:2],
                 "fix": fix_by_pain.get(p.label, ""),
                 "evi_point_eur": iv.evi_point_eur if iv else None,
                 "evi_low_eur": iv.evi_low_eur if iv else None,
@@ -169,6 +169,9 @@ _DELIVERED = re.compile(
 _RATE = re.compile(r"\b(times|incidents|complaints|reviews|patients|cases|people)\s+(a|per|each|every)\s+(day|week|month|year)\b", re.I)
 _STAT = re.compile(r"\b(\d[\d,.]*)\s*(minutes?|mins?|hours?|hrs?|days?|weeks?|months?|patients?|"
                    r"interactions?|times?|cases?|incidents?|complaints?)\b", re.I)
+_ALLEGATION = re.compile(r"\b(an[a]?esthesia|malpractice|negligen\w*|misdiagnos\w*|lawsuit|sued|assault|"
+                         r"without (their |any )?(awareness|consent|knowledge|approval)|killed|died|death|"
+                         r"life-threatening|wrongful)\b", re.I)
 _QUOTE = re.compile(r"[\"“”]([^\"“”]{8,})[\"“”]")
 
 
@@ -212,6 +215,8 @@ def _section_issues(sec: "Section", text: str, allowed_eur: list[float]) -> list
         if n == n and not any(abs(n - a) <= max(1.0, 0.05 * a) for a in allowed_eur):
             iss.append(f"ungrounded € '{tok}'")
     pinned_q = sec.pinned.get("quotes", []) if isinstance(sec.pinned.get("quotes"), list) else []
+    if _ALLEGATION.search(text):
+        iss.append(f"legal-risk: serious allegation ('{_ALLEGATION.search(text).group()}') — not for a marketing asset")
     for m in _QUOTE.finditer(text):
         if not _quote_ok(m.group(1), pinned_q):
             iss.append(f"invented/ungrounded quote \"{m.group(1)[:40]}…\"")
