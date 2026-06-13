@@ -158,7 +158,7 @@ _DELIVERED = re.compile(
     r"|the\s+clinic\s+(used|reduced|saved|now\s+\w+s)|already\s+(demonstrated|delivered|achieved|reduced|improved)"
     r"|delivered\s+a\s+(net\s+)?benefit|the\s+intervention\s+(delivered|reduced|improved)"
     r"|has\s+(demonstrated|delivered)|the\s+result\s+was\s+a|in\s+production)\b", re.I)
-_RATE = re.compile(r"\b(times|incidents|complaints|reviews|patients|cases)\s+(a|per)\s+(day|week|month|year)\b", re.I)
+_RATE = re.compile(r"\b(times|incidents|complaints|reviews|patients|cases|people)\s+(a|per|each|every)\s+(day|week|month|year)\b", re.I)
 _STAT = re.compile(r"\b(\d[\d,.]*)\s*(minutes?|mins?|hours?|hrs?|days?|weeks?|months?|patients?|"
                    r"interactions?|times?|cases?|incidents?|complaints?)\b", re.I)
 _QUOTE = re.compile(r"[\"“”]([^\"“”]{8,})[\"“”]")

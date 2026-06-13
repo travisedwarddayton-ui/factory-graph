@@ -1,0 +1,13 @@
+running self-improvement loop (build transcript → score → improve weakest axis → repeat) …
+
+===== PER-ITERATION OBJECTIVE ANALYSIS =====
+  iter 1: composite=77.4  human=77  technical=65  value=90  hard=7 | deficiencies: technical 65<70; method: invented/ungrounded quote "general check-up…"; method: invented/ungrounded quote "follow-up…"; method: invented/ungrounded quote "I’ve tried to book an appointment for a …"; case_2: invented rate 'patients each month' (frequencies are corpus totals); case_3: invented/ungrounded quote "disrespecting,…"; case_3: invented/ungrounded quote "texting while on duty…"; case_6: ungrounded € '€1 m'
+  iter 2: composite=80.9  human=78  technical=70  value=95  hard=0 | deficiencies: technical 70<70
+  iter 3: composite=80.9  human=78  technical=70  value=95  hard=0 | deficiencies: technical 70<70
+  iter 4: composite=84.2  human=80  technical=77  value=95  hard=0 | deficiencies: none
+
+STATUS: converged
+final axes: {'human': 80.4, 'technical': 77.3, 'value': 95.0}  composite=84.2
+sub-metrics: {'human': {'hype': 1, 'vague': 2, 'spoken_jargon': 1, 'passive': 15, 'sentence_len_sd': 9.4, 'words': 2319}, 'technical': {'mechanism_markers': 52, 'numeric_specifics': 6, 'mechanism_coverage': 0.76, 'vague': 2}, 'value': {'pain_coverage': 0.88, 'grounded_eur_mentions': 6, 'directional_honesty': True}}
+
+words=2218 (~14.8 min)  OUTPUT: /mnt/projects/dev/factory-graph/runs/validation/teknon_transcript_improved.md
