@@ -68,15 +68,18 @@ class UnitEconomics(BaseModel):
     customer_ltv_eur: float | None = None
     silent_multiplier_low: float | None = None
     silent_multiplier_high: float | None = None
-    remediation_cost_eur: float | None = None       # EVI's "Cost of Data" (cost of the fix)
-    horizon_T: float = 1.0                           # useful-life periods
-    horizon_t: float = 1.0                           # measurement period
+    remediation_cost_eur: float | None = None       # one-time, solution-wide cost of the fix
+    annual_at_risk_rate: float | None = None         # fraction of customers/yr lost to experience/ops issues
+    recovery_rate: float | None = None               # fraction of that loss recoverable by fixing
+    horizon_T: float = 1.0                            # (deprecated — kept for back-compat, unused)
+    horizon_t: float = 1.0
 
 
 class IssueValue(BaseModel):
     pain_label: str
     scope: str
     channels: list[str] = Field(default_factory=list)
+    weight: float = 0.0                                       # frequency × severity (drives the € split)
     # foundational (0–1) — always computed
     ivi: float = 0.0
     bvi: float = 0.0
@@ -194,51 +197,31 @@ def resolve_unit_economics(segment: str, target: UnitEconomics | None,
 
 
 # ── EVI (€) per issue ─────────────────────────────────────────────────────────────────
+_SEV_W = {"high": 1.5, "medium": 1.0, "low": 0.7}
+
+
 def economic_value(iv: IssueValue, pain: Pain, channels: list[str], econ: UnitEconomics) -> IssueValue:
+    """Set the per-issue WEIGHT (frequency × severity) and channels. The € is NOT computed here —
+    each problem gets a SHARE of one recoverable pool, split in quantify() by weight, so the
+    per-problem figures sum exactly to the headline (no flat per-complaint constant, no second
+    valuation engine). Differentiated by severity so equal-frequency problems aren't equal-value."""
     iv.channels = channels
-    iv.attribution_low = _ATTR_FLOOR.get(pain.severity, 0.10)
-    iv.attribution_high = _ATTR_HIGH
-    iv.drivers = ["diagnosis.frequency", "bvi", "evi"]
-
-    customer_facing = any(c in ("acquisition", "retention", "reputation", "wallet_share") for c in channels)
-    val_low = econ.avg_customer_value_eur if customer_facing else None
-    val_high = (econ.customer_ltv_eur or econ.avg_customer_value_eur) if customer_facing else val_low
-    sm_lo, sm_hi = econ.silent_multiplier_low, econ.silent_multiplier_high
-
-    if None in (econ.customers_per_year, val_low, val_high, sm_lo, sm_hi):
-        for name, v in (("customers_per_year", econ.customers_per_year),
-                        ("avg_customer_value_eur", val_low), ("customer_ltv_eur", val_high),
-                        ("silent_multiplier", sm_lo)):
-            if v is None:
-                iv.needs.append(name)
+    iv.weight = pain.frequency * _SEV_W.get(pain.severity, 1.0)
+    iv.drivers = ["diagnosis.frequency", "severity", "pool_share"]
+    if not (econ.provided and econ.customers_per_year and econ.avg_customer_value_eur):
         iv.confidence = "directional"
-        return iv
-
-    horizon = (econ.horizon_T / econ.horizon_t) if econ.horizon_t else 1.0
-    affected_lo = min(pain.frequency * sm_lo, econ.customers_per_year)
-    affected_hi = min(pain.frequency * sm_hi, econ.customers_per_year)
-    rev_lo = affected_lo * val_low * iv.attribution_low      # Revenue(with) − Revenue(without)
-    rev_hi = affected_hi * val_high * iv.attribution_high
-    # GROSS recovered revenue over the horizon. Remediation cost (EVI's "Cost of Data") is a
-    # one-time, solution-wide outlay → subtracted ONCE at the portfolio level, NOT per issue.
-    iv.evi_low_eur = round(rev_lo * horizon, 2)
-    iv.evi_high_eur = round(rev_hi * horizon, 2)
-    iv.evi_point_eur = round((rev_lo * rev_hi) ** 0.5 * horizon, 2)   # expected = geomean of bounds
-    iv.confidence = "grounded" if econ.provided else "estimated"
+        iv.needs = ["customers_per_year", "avg_customer_value_eur", "annual_at_risk_rate", "recovery_rate"]
     return iv
 
 
 # ── gate ──────────────────────────────────────────────────────────────────────────────
 def gate(model: QuantifyModel, econ: UnitEconomics) -> list[str]:
     flags: list[str] = []
-    # EVI point is the geomean of the bounds (an expected value), so it's not an "assertion";
-    # the per-issue `confidence` field (grounded|estimated|directional) carries the caveat.
-    if not econ.provided and not model.sources:
-        flags.append("QUANTIFY: EVI directional only — no client/cited unit-economics; foundational "
-                     "IVI/BVI ranking still valid. Provide customer volume + value to compute €.")
-    # attribution is never sourced here → always disclose it (no silent assumption)
-    flags.append("QUANTIFY: attribution is a conservative model default, not sourced — "
-                 "wire a ResearchClient or supply measured PVI to harden it.")
+    if not (econ.provided and econ.customers_per_year and econ.avg_customer_value_eur):
+        flags.append("QUANTIFY: directional only — no client volume/value; provide them to compute €.")
+    else:
+        flags.append("QUANTIFY: € is an estimate from stated assumptions (at-risk & recovery rates) — "
+                     "refine with the clinic's real churn and pricing.")
     return flags
 
 
@@ -255,28 +238,45 @@ def quantify(diagnosis: Diagnosis, reviews: list[Review], segment: str, llm: LLM
         iv = foundational_indices(p, total, timeliness)
         iv = economic_value(iv, p, channels.get(p.label, ["reputation"]), econ)
         issues.append(iv)
-    # rank by business value of the information (BVI) — the foundational priority signal
-    issues.sort(key=lambda i: (-(i.evi_high_eur or 0), -i.bvi))
+    addr_issues = [i for i in issues if i.scope == "addressable"]
 
-    def _sum(attr, pred):
-        vals = [getattr(i, attr) for i in issues if pred(i) and getattr(i, attr) is not None]
-        return round(sum(vals), 2) if vals else None
-    addr = lambda i: i.scope == "addressable"
+    # ONE recoverable pool from a stated assumption set, SPLIT across problems by weight
+    # (frequency × severity) so the per-problem figures SUM EXACTLY to the headline. One engine.
+    have = bool(econ.provided and econ.customers_per_year and econ.avg_customer_value_eur)
+    at_risk = econ.annual_at_risk_rate if econ.annual_at_risk_rate is not None else 0.05
+    recov = econ.recovery_rate if econ.recovery_rate is not None else 0.5
+    pool = (econ.customers_per_year * at_risk * recov * econ.avg_customer_value_eur) if have else None
+    tw = sum(i.weight for i in addr_issues) or 1.0
 
-    rec_point = _sum("evi_point_eur", addr)
+    def _r(x):
+        return round(x / 1000.0) * 1000          # nearest €1k — no false precision
+
+    if pool is not None:
+        for i in addr_issues:
+            pt = _r(pool * i.weight / tw)
+            i.evi_point_eur, i.evi_low_eur, i.evi_high_eur = pt, _r(pt * 0.65), _r(pt * 1.5)
+            i.confidence = "estimated"
+    issues.sort(key=lambda i: -((i.evi_point_eur or 0) + i.bvi))     # rank by € then BVI
+
+    rec_point = _r(sum(i.evi_point_eur or 0 for i in addr_issues)) if pool is not None else None
     cost = econ.remediation_cost_eur if (econ.remediation_cost_eur and rec_point is not None) else None
+    method = [
+        "Recoverable € = ONE annual pool (customers/yr × at-risk-rate × recovery-rate × value/customer), "
+        "split across problems by frequency×severity — so the parts SUM to the headline (one engine).",
+        (f"Stated assumptions: at-risk-rate={at_risk:.0%}/yr, recovery-rate={recov:.0%}, "
+         f"value/customer=€{econ.avg_customer_value_eur:,.0f}/yr." if have else
+         "Directional only — provide customers/yr, value/customer, at-risk & recovery rates to compute €."),
+        "IVI/BVI (Infonomics foundational indices) used for PRIORITIZATION only, not as the € figure.",
+        t_note,
+    ]
     model = QuantifyModel(
-        issues=issues, sources=sources,
-        method=[f"Infonomics (Laney): IVI/BVI foundational + EVI financial; T/t={econ.horizon_T}/{econ.horizon_t}",
-                t_note,
-                "Scarcity set constant 1.0 (proprietary VoC); UsefulLife≈Timeliness (no separate decay signal)",
-                "Remediation cost subtracted ONCE at portfolio level (one-time, solution-wide), not per issue"],
+        issues=issues, sources=sources, method=method,
         recoverable_evi_point_eur=rec_point,
-        recoverable_evi_low_eur=_sum("evi_low_eur", addr),
-        recoverable_evi_high_eur=_sum("evi_high_eur", addr),
+        recoverable_evi_low_eur=(_r(sum(i.evi_low_eur or 0 for i in addr_issues)) if pool is not None else None),
+        recoverable_evi_high_eur=(_r(sum(i.evi_high_eur or 0 for i in addr_issues)) if pool is not None else None),
         remediation_cost_eur=cost,
-        net_recoverable_evi_eur=(round(rec_point - cost, 2) if (rec_point is not None and cost) else rec_point),
-        problem_evi_point_eur=_sum("evi_point_eur", lambda i: True),
+        net_recoverable_evi_eur=(_r(rec_point - cost) if (rec_point is not None and cost) else rec_point),
+        problem_evi_point_eur=rec_point,
     )
     model.flags = gate(model, econ)
     return model
