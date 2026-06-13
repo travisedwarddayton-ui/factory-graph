@@ -1,0 +1,20 @@
+ELEMENTS (type — name → pains):
+  [software ] Digital Appointment Resilience System
+      addresses=['Systemic failures in digital access and appointment management']
+  [process  ] Real-Time Wait Time Notification Service
+      addresses=['Excessive and unexplained wait times with no updates']
+  [people   ] Staff Conduct Accountability Program
+      addresses=['Unprofessional conduct and poor staff behavior']
+  [people   ] Cross-Departmental Staffing Coordination Hub
+      addresses=['Critical staffing shortages and operational inefficiencies']
+  [facility ] Daily Facility Condition Verification Protocol
+      addresses=['Poor facility hygiene, maintenance, and basic care conditions']
+  [process  ] Patient Information Access Portal
+      addresses=['Inadequate communication, follow-up, and information access']
+  [pricing  ] Transparent Billing and Dispute Resolution System
+      addresses=['Unjustified and opaque billing practices']
+  [people   ] Multilingual Care Support Network
+      addresses=['Lack of language and cultural competence in care delivery']
+
+DESIGN gate issues: ["DESIGN: element 'Multilingual Care Support Network' responsibility is vague (opens with hand-wave 'maintains', no concrete mechanism)"]
+type mismatches remaining: 0

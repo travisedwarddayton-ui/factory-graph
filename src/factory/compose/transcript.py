@@ -120,8 +120,11 @@ def _plan(diag: Diagnosis, arch: Architecture, quant: QuantifyModel,
                         pinned={"net_recoverable_eur": quant.net_recoverable_evi_eur,
                                 "recoverable_low_eur": quant.recoverable_evi_low_eur,
                                 "recoverable_high_eur": quant.recoverable_evi_high_eur,
-                                "method": "Infonomics EVI; € is directional until the clinic's real "
-                                          "volume and pricing are plugged in"}))
+                                "method": ("One recoverable pool split across the problems so the "
+                                           "per-problem figures SUM to this net headline. Assumes ~5%/yr of "
+                                           "patients lost to these issues, ~half recoverable; an estimate to "
+                                           "refine with the clinic's real churn and pricing. State the headline "
+                                           "and that the parts sum to it.")}))
     escalated = [i.pain_label for i in quant.issues if i.scope == "out_of_scope"]
     secs.append(Section(id="limits", heading="What this does NOT do", role="limits", target_words=130,
                         on_screen="talking-head",

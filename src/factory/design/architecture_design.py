@@ -47,6 +47,7 @@ class Element(BaseModel):
     responsibility: str
     addresses: list[str] = Field(default_factory=list)   # pain labels
     escalation: bool = False                              # out-of-scope handoff, not a "fix"
+    solution_type: str = "software"                       # software|process|people|facility|pricing
 
 
 class Interface(BaseModel):
@@ -180,6 +181,11 @@ _DECOMPOSE_SYSTEM = (
     "resolves THAT problem — what it does AND how — grounded in the problem itself. Group problems "
     "into one component ONLY when a single mechanism genuinely solves them together; do not lump "
     "unrelated problems. "
+    "MATCH THE SOLUTION TO THE PROBLEM'S TYPE (tagged [type]): people/process/facility/pricing problems "
+    "get an operational/training/policy/process fix (light tooling only if it genuinely helps) — for a "
+    "non-software problem do NOT propose distributed systems, replication, message queues, failover, "
+    "sharding or infrastructure. A rude-staff problem is training+accountability, not a server cluster; "
+    "opaque billing is itemized pricing+policy, not a data schema. "
     "Altitude: a business owner nods AND an engineer believes it is real — capability + mechanism, "
     "no implementation jargon. "
     "FORBIDDEN: vague verbs as the responsibility (oversee, manage, handle, coordinate, support, "
@@ -188,14 +194,42 @@ _DECOMPOSE_SYSTEM = (
 )
 
 
-def decompose_from_pains(diagnosis: Diagnosis, primary_qas: list[str], tactics: list[Tactic],
-                         llm: LLMClient) -> tuple[list[str], list[Element]]:
+_PTYPES = ("software", "process", "people", "facility", "pricing")
+_INFRA = ("replicat", "distributed", "failover", "shard", "message queue", "kafka", "load balanc",
+          "fault-toler", "fault toler", "geo-distrib", "server cluster", "microservice")
+_TYPE_SYS = (
+    "Classify each business problem by the KIND of solution it needs (not by topic): "
+    "software (a system/app/integration genuinely fixes it), process (a workflow/SLA/scheduling change), "
+    "people (training, conduct, staffing, accountability), facility (physical/hygiene/maintenance/access), "
+    "pricing (cost transparency, itemization, policy). Return STRICT JSON list of {label, type}. "
+    "Most front-desk/staff/hygiene/billing problems are NOT software — be honest."
+)
+
+
+def classify_problem_type(diagnosis: Diagnosis, llm: LLMClient) -> dict[str, str]:
     addressable = [p for p in diagnosis.pains if p.scope == "addressable"]
+    items = _as_objs(_ask(llm, _TYPE_SYS, "\n".join(f"- {p.label}: {p.finding}" for p in addressable)))
+    valid = {p.label for p in addressable}
+    out: dict[str, str] = {}
+    for it in items:
+        lbl, ty = _s(it.get("label")), _s(it.get("type")).lower().strip()
+        if lbl in valid and ty in _PTYPES:
+            out[lbl] = ty
+    for p in addressable:
+        out.setdefault(p.label, "process")               # default to process, NOT software
+    return out
+
+
+def decompose_from_pains(diagnosis: Diagnosis, primary_qas: list[str], tactics: list[Tactic],
+                         llm: LLMClient, ptypes: dict[str, str] | None = None) -> tuple[list[str], list[Element]]:
+    addressable = [p for p in diagnosis.pains if p.scope == "addressable"]
+    ptypes = ptypes or {}
     user = ("Quality attributes the design must satisfy: " + ", ".join(primary_qas) + "\n"
             "Tactics available (apply where relevant): "
             + "; ".join(f"{t.quality}:{t.name}" for t in tactics) + "\n\n"
-            "Problems to solve (use these EXACT labels in `addresses`):\n"
-            + "\n".join(f"- {p.label}: {p.finding}" for p in addressable))
+            "Problems to solve (use these EXACT labels in `addresses`). Each is tagged [solution-type] "
+            "— design a solution OF THAT KIND:\n"
+            + "\n".join(f"- [{ptypes.get(p.label, 'process')}] {p.label}: {p.finding}" for p in addressable))
     data = _ask(llm, _DECOMPOSE_SYSTEM, user)
     data = data if isinstance(data, dict) else {}
     valid = {p.label for p in diagnosis.pains}
@@ -206,8 +240,10 @@ def decompose_from_pains(diagnosis: Diagnosis, primary_qas: list[str], tactics: 
             continue
         addr = [a for a in _l(e.get("addresses")) if a in valid]       # grounding: only real pains
         if _s(e.get("responsibility")):
+            types = [ptypes.get(a, "process") for a in addr] or ["process"]
+            stype = max(set(types), key=types.count)                   # majority type of its pains
             elements.append(Element(name=_s(e.get("name")), responsibility=_s(e.get("responsibility")),
-                                    addresses=addr, escalation=False))
+                                    addresses=addr, escalation=False, solution_type=stype))
     return patterns, elements
 
 
@@ -313,6 +349,9 @@ def evaluate(arch: Architecture, diagnosis: Diagnosis) -> list[str]:
         elif r.split()[0] in _VAGUE_OPENERS or any(r.startswith(v) for v in _VAGUE_OPENERS):
             issues.append(f"DESIGN: element '{e.name}' responsibility is vague "
                           f"(opens with hand-wave '{r.split()[0]}', no concrete mechanism)")
+        if e.solution_type != "software" and any(k in r for k in _INFRA):
+            issues.append(f"DESIGN: element '{e.name}' uses infrastructure language for a "
+                          f"{e.solution_type} problem (type mismatch — propose the operational fix)")
     if any(p.scope == "out_of_scope" for p in diagnosis.pains) and \
             not any(e.escalation for e in arch.elements):
         issues.append("DESIGN: out-of-scope pains exist but no escalation element")
@@ -339,7 +378,8 @@ def design(diagnosis: Diagnosis, llm: LLMClient) -> Architecture:
     drivers = prioritize_drivers(scenarios, llm)
     primary = select_primary_qas(drivers, scenarios)
     tactics = select_tactics(primary, llm)
-    patterns, elements = decompose_from_pains(diagnosis, primary, tactics, llm)
+    patterns, elements = decompose_from_pains(diagnosis, primary, tactics, llm,
+                                              classify_problem_type(diagnosis, llm))
     elements = add_escalation(diagnosis, elements)
     interfaces = define_interfaces(elements, llm)
     arch = Architecture(
@@ -369,6 +409,8 @@ def _concreteness_issues(elements: list[Element], diagnosis: Diagnosis) -> list[
         r = e.responsibility.strip().lower()
         if not r or r.split()[0] in _VAGUE_OPENERS:
             probs.append(f"vague element '{e.name}'")
+        if e.solution_type != "software" and any(k in r for k in _INFRA):
+            probs.append(f"type-mismatch element '{e.name}' ({e.solution_type})")
     return probs
 
 
@@ -381,10 +423,11 @@ def design_qa(diagnosis: Diagnosis, llm: LLMClient, max_attempts: int = 3) -> Ar
     drivers = prioritize_drivers(scenarios, llm)
     primary = select_primary_qas(drivers, scenarios)
     tactics = select_tactics(primary, llm)
+    ptypes = classify_problem_type(diagnosis, llm)
 
     best_patterns, best_elements, best_probs = [], [], None
     for _ in range(max_attempts):
-        patterns, elements = decompose_from_pains(diagnosis, primary, tactics, llm)
+        patterns, elements = decompose_from_pains(diagnosis, primary, tactics, llm, ptypes)
         elements = add_escalation(diagnosis, elements)
         probs = _concreteness_issues(elements, diagnosis)
         if best_probs is None or len(probs) < len(best_probs):
