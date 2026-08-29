@@ -1,0 +1,17 @@
+[
+  {
+    "iter": 1,
+    "words": 162,
+    "human": 100.0,
+    "technical": 9.8,
+    "value": 11.4,
+    "panel": {
+      "CFO": "PASS",
+      "operator": "PASS",
+      "lawyer": "PASS",
+      "prospect": "PASS"
+    },
+    "objections": 0,
+    "converged": true
+  }
+]

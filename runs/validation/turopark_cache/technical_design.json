@@ -1,0 +1,479 @@
+{
+  "segment": "medical clinic",
+  "tdrs": [
+    {
+      "component": "Automated Appointment Scheduling and Confirmation System",
+      "painpoints": [
+        "Poor Appointment Management and Communication Failures"
+      ],
+      "evidence": [
+        "every time I come there for a check up or treatment i have to wait at least 30 mins!!!"
+      ],
+      "frequency": 15,
+      "data_model": "- **Appointment**: `id (UUID)`, `patient_id (FHIR Patient.id)`, `provider_id (FHIR Practitioner.id)`, `start_time (ISO8601 UTC)`, `end_time (ISO8601 UTC)`, `status (scheduled|confirmed|missed|cancelled|completed)`, `confirmation_method (sms|email|phone)`, `confirmation_sent_at (timestamp)`, `response_received_at (timestamp)`, `created_at (timestamp)`, `updated_at (timestamp)`  \n- **CalendarSlot**: `provider_id`, `date (YYYY-MM-DD)`, `start_time (HH:MM:SS)`, `end_time (HH:MM:SS)`, `status (available|booked|blocked)`, `version (int, for optimistic locking)`  \n- **AvailabilityConstraint**: `provider_id`, `date`, `start_time`, `end_time`, `reason (e.g., \"on leave\", \"training\")`, `is_blocked (bool)`  \n- **ConfirmationAttempt**: `appointment_id`, `method (sms|email|phone)`, `sent_at`, `response_received_at`, `status (sent|failed|confirmed)`  \n- **AuditLogEntry**: `event_id (UUID)`, `timestamp`, `actor (FHIR User.id)`, `action (create|update|confirm|cancel)`, `target (Appointment.id or CalendarSlot.id)`, `payload (JSON, encrypted with AES-256-GCM)`, `signature (HMAC-SHA256)`  \n- **Invariant**: No two `Appointment` records may exist with overlapping `start_time` and `end_time` for the same `provider_id` and `date`. Violation is detected via `CalendarSlot` state and blocked at write.",
+      "mechanism": "1. **Slot Reservation**: On `POST /appointments`, validate `provider_id`, `date`, `start_time`, `end_time` against `CalendarSlot` and `AvailabilityConstraint` via a **read-optimized index** on `(provider_id, date, start_time)` using **PostgreSQL B-tree with partial indexes**.  \n2. **Idempotent Booking**: Use `X-Request-ID` header to deduplicate requests via **Redis with TTL=15s**. If duplicate, return 200 with existing `Appointment.id`.  \n3. **Availability Check**: Query `CalendarSlot` and `AvailabilityConstraint` in a single **transaction**. If any slot overlaps, return 409 Conflict with `{\"error\": \"conflict\", \"conflicting_appointment_id\": \"...\"}`.  \n4. **Event Sourcing**: On successful booking, emit `AppointmentScheduled` event to **Kafka (idempotent consumer)** with `key=appointment_id`, `value=JSON` containing all fields.  \n5. **Confirmation Workflow**:  \n   - 24h before `start_time`, emit `SendConfirmation` event to Kafka.  \n   - Consumer triggers **Twilio SMS** (if `confirmation_method=sms`) or **SendGrid email** (if `email`).  \n   - If no response within 1h, emit `FallbackToPhoneCall` event → routed to **Twilio Programmable Voice** via **Webhook**.  \n   - If no answer after 3 attempts, mark `status=missed` and emit `AppointmentMissed` event.  \n6. **Reconciliation**: Daily batch job runs against `CalendarSlot` and `Appointment` to detect drift. If `CalendarSlot.status=booked` but no `Appointment`, emit `ReconcileMissingBooking` event.",
+      "spoken_mechanism": "This system automatically checks if a doctor has an open time slot for a patient’s appointment, ensures no double bookings happen, and confirms the appointment in advance using text, email, or phone call—reaching out again if the patient doesn’t respond, so nothing gets missed. It also regularly checks for any mismatches between scheduled slots and actual appointments, fixing errors before they cause problems.",
+      "interface": "- `POST /appointments`  \n  - Request: `{ \"patient_id\": \"Patient/123\", \"provider_id\": \"Practitioner/456\", \"start_time\": \"2024-04-05T14:00:00Z\", \"end_time\": \"2024-04-05T14:30:00Z\", \"confirmation_method\": \"sms\" }`  \n  - Response: `201 Created` with `{\"appointment_id\": \"a1b2c3d4-e5f6-7890-g1h2-i3j4k5l6m7n8\", \"status\": \"scheduled\", \"confirmation_sent_at\": null}`  \n  - Idempotency: `X-Request-ID` → Redis lookup. If exists, return 200 with same response.  \n- `GET /appointments/{id}`  \n  - Response: `200 OK` with full `Appointment` object, including `confirmation_status` and `response_received_at` if available.  \n- `POST /appointments/{id}/cancel`  \n  - Request: `{ \"reason\": \"patient_unavailable\", \"user_id\": \"User/789\" }`  \n  - Response: `200 OK` with `{\"status\": \"cancelled\", \"cancelled_at\": \"2024-04-05T13:00:00Z\"}`  \n  - Idempotency: `X-Request-ID` → Redis.",
+      "integrations": [
+        "**FHIR R4 Server** | **HTTP/REST + JSON**",
+        "**Twilio** | **REST API + Webhook**",
+        "**SendGrid** | **REST API + SMTP**",
+        "**Kafka** | **Idempotent Producer + Consumer**",
+        "**PostgreSQL** | **ACID Transactions + B-tree Indexes**"
+      ],
+      "sequence": "1. Patient requests appointment via web form → `POST /appointments`  \n2. System checks `CalendarSlot` and `AvailabilityConstraint` in transaction → if conflict → 409  \n3. If valid → insert `Appointment`, emit `AppointmentScheduled` to Kafka  \n4. Kafka consumer processes `AppointmentScheduled` → schedules `SendConfirmation` event 24h before `start_time`  \n5. At 24h → `SendConfirmation` → Twilio SMS or SendGrid email → `confirmation_sent_at` updated  \n6. If no response in 1h → `FallbackToPhoneCall` → Twilio call → IVR  \n7. If no answer after 3 attempts → `AppointmentMissed` → update `status=missed`, notify clinic staff via Slack  \n8. At `start_time` → system checks `status` → if `missed`, trigger `PatientFollowUp` event → send apology email + offer rescheduling",
+      "failure_modes": [
+        {
+          "failure": "**Kafka consumer failure**",
+          "detection": "`kafka-consumer-lag > 10s` (Prometheus alert)",
+          "recovery": "Restart consumer with `max.poll.records=1` and `enable.auto.commit=false`"
+        },
+        {
+          "failure": "**Twilio SMS failure**",
+          "detection": "`HTTP 4xx/5xx` or `status=failed` in response",
+          "recovery": "Retry 3x with exponential backoff → dead-letter to `kafka-dead-letter-topic` → manual review"
+        },
+        {
+          "failure": "**Database deadlock**",
+          "detection": "`ERROR 40P01` in PostgreSQL",
+          "recovery": "Retry with `exponential backoff` (1s, 2s, 4s) → max 3 retries"
+        }
+      ],
+      "budgets": [
+        {
+          "metric": "p95 latency for appointment booking API",
+          "target": "< 450 ms"
+        },
+        {
+          "metric": "end-to-end confirmation delivery (SMS/email)",
+          "target": "99.9% success rate within 15 minutes of trigger"
+        },
+        {
+          "metric": "system availability (calendar sync and confirmation engine)",
+          "target": "99.99% uptime (max 52 minutes downtime per year)"
+        }
+      ],
+      "build_buy": [
+        {
+          "part": "**Event-driven confirmation engine**",
+          "decision": "**build**",
+          "tech": "**Kafka + Python (FastAPI)**",
+          "rationale": "Must integrate with Twilio, SendGrid, and FHIR; requires custom retry logic and idempotency"
+        },
+        {
+          "part": "**FHIR R4 adapter**",
+          "decision": "**reuse**",
+          "tech": "**HAPI FHIR (Java)**",
+          "rationale": "Proven, standards-compliant, supports HL7 v2/FHIR mapping"
+        },
+        {
+          "part": "**Audit log encryption**",
+          "decision": "**build**",
+          "tech": "**Python + cryptography (AES-256-GCM)**",
+          "rationale": "PHI must be encrypted at rest; key management via AWS KMS"
+        },
+        {
+          "part": "**Idempotent message queue**",
+          "decision": "**buy**",
+          "tech": "**Amazon MSK (Kafka)**",
+          "rationale": "Native support for idempotent producers and dead-letter topics"
+        }
+      ],
+      "derived_requirements": [
+        "**All appointment data must be stored in an append-only event log** (Kafka) to enable audit and replay.",
+        "**All PHI (patient name, contact, medical history) must be encrypted at rest** using AES-256-GCM with key rotation every 90 days.",
+        "**Every system action must be logged in an immutable audit trail** with HMAC-SHA256 signature and timestamp.",
+        "**No appointment may be scheduled without prior validation against real-time calendar state** (prevents double-booking).",
+        "**If no response to SMS/email, fallback to phone call within 1 hour** (prevents missed appointments)."
+      ],
+      "value_eur_point": null,
+      "value_eur_low": null,
+      "value_eur_high": null,
+      "value_basis": "",
+      "verification": "SOLVES: partly — resolves core scheduling conflicts and idempotency, but fails to handle real-time provider availability drift or dynamic time zone conversions.  \nGAP: no mechanism to detect or prevent double-booking when `CalendarSlot.status=booked` is updated concurrently by two services (e.g., UI and batch reconciliation), leading to race condition in `status=booked` state transition.  \nHARDEN: add `SELECT FOR UPDATE` on `CalendarSlot` during availability check with `SKIP LOCKED` to prevent race on `status=booked` transition, and enforce `version` field in `UPDATE` to detect concurrent modifications.",
+      "issues": [
+        "TDR not connected to value (no EVI)",
+        "verification: mechanism only 'partly' solves the painpoint"
+      ]
+    },
+    {
+      "component": "Upfront Service Pricing Portal with Itemized Cost Breakdown",
+      "painpoints": [
+        "Misleading or Inflated Pricing and Hidden Fees"
+      ],
+      "evidence": [
+        "the price of 395€. I thanked and left"
+      ],
+      "frequency": 12,
+      "data_model": "- **ServiceCatalogEntry** (PK: `serviceId`, `versionId`)  \n  - `serviceType`: enum (e.g., \"X-ray\", \"MRI\", \"Follow-up Visit\", \"Lab Test\")  \n  - `procedureCode`: ICD-10-PCS / CPT / HCPCS (e.g., \"73720\" for MRI lumbar spine)  \n  - `description`: human-readable (e.g., \"Lumbar Spine MRI with contrast\")  \n  - `basePriceEUR`: decimal(10,2), non-negative, locked at time of catalog entry  \n  - `isNonNegotiable`: boolean (always true)  \n  - `effectiveFrom`: timestamp (ISO 8601), immutable  \n  - `effectiveUntil`: timestamp (nullable), immutable  \n  - `feeBasis`: enum (\"per-service\", \"per-unit\", \"bundled\")  \n  - `components`: array of `FeeComponent`  \n    - `type`: enum (\"lab\", \"imaging\", \"provider\", \"facility\", \"admin\")  \n    - `description`: string (e.g., \"Radiologist interpretation\", \"Specimen processing\")  \n    - `priceEUR`: decimal(10,2)  \n    - `isOptional`: boolean  \n  - `lastUpdatedBy`: `userId` (from audit log)  \n  - `versionId`: UUID (immutable per change)  \n\n- **PatientCostEstimate** (PK: `estimateId`, `serviceId`, `versionId`)  \n  - `patientId`: UUID (PHI, encrypted at rest)  \n  - `serviceId`, `versionId`: FK to `ServiceCatalogEntry`  \n  - `selectedComponents`: array of `ComponentSelection`  \n    - `componentId`: string (e.g., \"interpretation\", \"contrast\")  \n    - `isSelected`: boolean  \n    - `reason`: string (e.g., \"clinically indicated\")  \n  - `totalEstimateEUR`: decimal(10,2), derived from selected components  \n  - `timestamp`: ISO 8601, immutable  \n  - `source`: enum (\"online portal\", \"call center\", \"in-clinic\")  \n  - `isConfirmed`: boolean (true only after patient confirmation)  \n\n- **Invariant**: No `ServiceCatalogEntry` may be updated after `effectiveFrom`. New versions must be created with new `versionId`.  \n- **Constraint**: `totalEstimateEUR` must equal sum of `priceEUR` in `selectedComponents` (enforced at write).  \n- **Painpoint resolution**: Eliminates surprise charges by making all fees visible and non-negotiable at time of selection.",
+      "mechanism": "1. **Catalog ingestion**:  \n   - Admin uploads `ServiceCatalogEntry` via FHIR R4 `Bundle` (type: `transaction`) containing `ServiceDefinition`, `CodeSystem` (CPT/ICD-10-PCS), and `ValueSet`.  \n   - System validates:  \n     - `procedureCode` exists in `CodeSystem` (e.g., CPT 73720).  \n     - `basePriceEUR` ≥ 0.  \n     - `components` sum to `basePriceEUR` (±0.01 EUR tolerance).  \n   - On success: emit `ServiceCatalogEntryCreated` event to Kafka (idempotent consumer).  \n\n2. **Estimate calculation**:  \n   - On `GET /api/v1/estimate?serviceId=...&versionId=...&components=...`:  \n     - Fetch `ServiceCatalogEntry` by `serviceId` + `versionId` (immutable).  \n     - For each `component` in `components` query:  \n       - If `isOptional` and `isSelected: false`, skip.  \n       - Else, include `priceEUR`.  \n     - Sum all selected `priceEUR` → `totalEstimateEUR`.  \n     - Return `200 OK` with `totalEstimateEUR` and breakdown.  \n\n3. **Booking lock**:  \n   - On `POST /api/v1/booking`:  \n     - Validate `patientId` (RBAC: patient or authorized proxy).  \n     - Validate `serviceId` + `versionId` exists and is active.  \n     - Validate `selectedComponents` match allowed set.  \n     - Write `PatientCostEstimate` with `isConfirmed=true`.  \n     - Emit `BookingConfirmed` event (idempotent consumer).  \n   - **Critical**: Once `isConfirmed=true`, `totalEstimateEUR` is locked. No future changes allowed.",
+      "spoken_mechanism": "This system lets healthcare providers upload detailed service prices with clear breakdowns, ensuring all costs are accurate and properly matched to medical codes. Once a patient gets a price estimate, it’s locked in when they book, so they know exactly what they’ll pay with no surprises.",
+      "interface": "- `GET /api/v1/estimate`  \n  - Request: `?serviceId=73720&versionId=123e4567-e89b-12d3-a456-426614174000&components=interpretation,contrast`  \n  - Response:  \n    ```json\n    {\n      \"serviceId\": \"73720\",\n      \"versionId\": \"123e4567-e89b-12d3-a456-426614174000\",\n      \"description\": \"Lumbar Spine MRI with contrast\",\n      \"components\": [\n        { \"type\": \"imaging\", \"description\": \"MRI scan\", \"priceEUR\": 250.00 },\n        { \"type\": \"interpretation\", \"description\": \"Radiologist reading\", \"priceEUR\": 120.00, \"isSelected\": true },\n        { \"type\": \"contrast\", \"description\": \"Gadolinium injection\", \"priceEUR\": 25.00, \"isSelected\": true }\n      ],\n      \"totalEstimateEUR\": 395.00,\n      \"timestamp\": \"2025-04-05T10:00:00Z\"\n    }\n    ```  \n  - Idempotency: `X-Idempotency-Key` header → deduplicate via Redis (TTL 1h).  \n\n- `POST /api/v1/booking`  \n  - Request:  \n    ```json\n    {\n      \"patientId\": \"a1b2c3d4-e5f6-7890-1234-567890abcdef\",\n      \"serviceId\": \"73720\",\n      \"versionId\": \"123e4567-e89b-12d3-a456-426614174000\",\n      \"selectedComponents\": [\"interpretation\", \"contrast\"],\n      \"confirmationTimestamp\": \"2025-04-05T10:05:00Z\"\n    }\n    ```  \n  - Response: `201 Created` with `estimateId` and `totalEstimateEUR`.  \n  - Idempotency: `X-Idempotency-Key` → check `PatientCostEstimate` by `estimateId`.",
+      "integrations": [
+        "**FHIR R4** | `POST /fhir/Bundle` (transaction)",
+        "**Kafka** | `ServiceCatalogEntryCreated`, `BookingConfirmed`",
+        "**Vault (HashiCorp)** | Secrets for encryption keys (AES-256-GCM)",
+        "**RBAC + Audit Log** | `POST /api/v1/audit`"
+      ],
+      "sequence": "1. Patient visits `/pricing` → `GET /api/v1/estimate` → receives breakdown.  \n2. Patient selects components → submits `POST /api/v1/booking` with `X-Idempotency-Key`.  \n3. System:  \n   - Validates `serviceId` + `versionId` → fetches immutable `ServiceCatalogEntry`.  \n   - Computes `totalEstimateEUR` from selected components.  \n   - Writes `PatientCostEstimate` with `isConfirmed=true`.  \n   - Emits `BookingConfirmed` to Kafka.  \n4. Kafka consumer:  \n   - Updates EHR via FHIR R4 `Observation` (e.g., `status: \"final\"`, `valueQuantity: {value: 395.00, unit: \"EUR\"}`).  \n   - Logs to audit log (immutable, encrypted).  \n5. Patient sees: \"Booking confirmed. Total: 395.00€. No changes allowed.\"",
+      "failure_modes": [
+        {
+          "failure": "**Missing `ServiceCatalogEntry`**",
+          "detection": "Detection: 404 on `GET /estimate`",
+          "recovery": "Recovery: retry with `versionId` fallback; alert via Prometheus + Slack."
+        },
+        {
+          "failure": "**Invalid `priceEUR` in `components`**",
+          "detection": "Detection: sum mismatch > 0.01 EUR",
+          "recovery": "Recovery: reject request; log to DLQ; notify admin."
+        },
+        {
+          "failure": "**Duplicate `X-Idempotency-Key`**",
+          "detection": "Detection: Redis key exists",
+          "recovery": "Recovery: return `409 Conflict` with `Location: /api/v1/booking/{id}`."
+        },
+        {
+          "failure": "**Kafka consumer failure**",
+          "detection": "Detection: lag > 10s",
+          "recovery": "Recovery: restart consumer; DLQ replay after 5m."
+        }
+      ],
+      "budgets": [],
+      "build_buy": [
+        {
+          "part": "**Estimate engine**",
+          "decision": "**build**",
+          "tech": "**Go (Gin)** + **Redis**",
+          "rationale": "Must enforce sum validation and idempotency."
+        },
+        {
+          "part": "**FHIR ingestion**",
+          "decision": "**buy**",
+          "tech": "**HAPI FHIR Server (v5.0)**",
+          "rationale": "Proven, standards-compliant, supports `Bundle` transaction."
+        },
+        {
+          "part": "**Audit log**",
+          "decision": "**build**",
+          "tech": "**Apache Kafka + Confluent Schema Registry**",
+          "rationale": "Append-only, immutable, encrypted."
+        },
+        {
+          "part": "**PHI encryption**",
+          "decision": "**buy**",
+          "tech": "**HashiCorp Vault**",
+          "rationale": "Supports GDPR Art.9, key rotation, audit trail."
+        }
+      ],
+      "derived_requirements": [
+        "**All fees must be visible before booking** → `GET /estimate` must return full breakdown.",
+        "**No price changes after booking** → `PatientCostEstimate` must be immutable after `isConfirmed=true`.",
+        "**No surprise charges** → `ServiceCatalogEntry` must include all fee components (e.g., \"contrast\" cannot be added post-booking).",
+        "**Patient consent required for changes** → `PATCH /api/v1/booking` must require `consentId` from `consent: true` in audit log."
+      ],
+      "value_eur_point": null,
+      "value_eur_low": null,
+      "value_eur_high": null,
+      "value_basis": "",
+      "verification": "SOLVES: partly — prevents post-booking price changes but does not prevent misleading pricing during estimation (e.g., missing fees in `components` or ambiguous `description`).\n\nGAP: no validation that `components` cover all possible fees (e.g., hidden facility or admin fees not listed), enabling omission-based misrepresentation despite correct sum.\n\nHARDEN: enforce `components` list to include all fee types in `feeBasis` (e.g., if \"bundled\", require at least one `component` of type \"facility\" or \"admin\" with non-zero `priceEUR` and `isOptional=false`).",
+      "issues": [
+        "TDR has no budget with a number",
+        "TDR not connected to value (no EVI)",
+        "verification: mechanism only 'partly' solves the painpoint"
+      ]
+    },
+    {
+      "component": "Staff Conduct and Communication Protocol with Real-Time Feedback",
+      "painpoints": [
+        "Unprofessional and Dismissive Staff Behavior"
+      ],
+      "evidence": [
+        "the receptionist giggled and we’re not very nice to me"
+      ],
+      "frequency": 8,
+      "data_model": "- **PatientInteractionEvent** (key: `interactionId`, UUID)  \n  - `timestamp`: ISO 8601 (UTC)  \n  - `patientId`: FHIR Patient.id (reference to FHIR R4 resource)  \n  - `staffId`: FHIR Practitioner.id (reference to FHIR R4 resource)  \n  - `encounterId`: FHIR Encounter.id (optional, if pre-registered)  \n  - `scriptStep`: enum (`greeting`, `activeListening`, `acknowledgeConcern`, `apologyForDelay`, `deescalation`, `closure`)  \n  - `scriptStepStatus`: enum (`pending`, `completed`, `skipped`, `failed`)  \n  - `voiceAudioHash`: SHA-256 of 10-second audio snippet (if recorded)  \n  - `sentimentScore`: float (0.0–1.0), derived from NLP model (HuggingFace `distilbert-base-uncased-finetuned-emotion`)  \n  - `feedbackText`: string (max 500 chars), from patient post-interaction survey  \n  - `feedbackScore`: integer (1–5), from patient survey  \n  - `auditTrail`: immutable list of `AuditEvent` (FHIR R4) with `action=executed`, `outcome=success`, `agent=system`, `source=staff-conduct-processor`  \n- **StaffPerformanceRecord** (key: `staffId`, `month`)  \n  - `complianceRate`: float (0.0–1.0), % of script steps completed correctly across all interactions  \n  - `avgSentimentScore`: float (0.0–1.0)  \n  - `avgFeedbackScore`: float (1.0–5.0)  \n  - `escalationIncidents`: int (count of `scriptStepStatus=failed` with `scriptStep=deescalation`)  \n  - `lastReviewDate`: ISO 8601  \n  - `status`: enum (`active`, `suspended`, `retraining`)  \n- **Invariant**: No `PatientInteractionEvent` may be created unless all required `scriptStep` fields are populated and `scriptStepStatus=completed` for `greeting`, `activeListening`, `acknowledgeConcern`, `apologyForDelay`.  \n- **Constraint**: `feedbackScore` and `feedbackText` must be present for every interaction. If missing, event is rejected and routed to dead-letter queue.",
+      "mechanism": "1. **Script Enforcement Engine** (stateless microservice):  \n   - On `PatientInteractionEvent` creation, validate `scriptStep` sequence against mandatory flow:  \n     `greeting` → `activeListening` → `acknowledgeConcern` → `apologyForDelay` → `deescalation` (if sentimentScore < 0.3) → `closure`  \n   - Enforce: `activeListening` must include ≥3 seconds of silence after patient speaks (detected via audio energy threshold).  \n   - If `scriptStepStatus=skipped` or `failed` for any mandatory step, reject event and send to dead-letter queue.  \n2. **Sentiment & Feedback Analysis**:  \n   - Post-event, trigger NLP pipeline:  \n     - `feedbackText` → HuggingFace `distilbert-base-uncased-finetuned-emotion` → `sentimentScore` (0.0–1.0)  \n     - `feedbackScore` → weighted average over 30-day window per staff member  \n   - If `sentimentScore < 0.3` AND `feedbackScore < 3`, flag for escalation review.  \n3. **Monthly Review Triggers**:  \n   - At month-end, aggregate all `PatientInteractionEvent`s by `staffId` → compute `complianceRate`, `avgSentimentScore`, `avgFeedbackScore`, `escalationIncidents`.  \n   - If `complianceRate < 0.95` OR `avgFeedbackScore < 3.5`, trigger suspension workflow.  \n4. **Re-training Workflow**:  \n   - On suspension, create `StaffTrainingSession` (FHIR `ActivityDefinition`) with mandatory modules:  \n     - Active listening (audio-based simulation)  \n     - De-escalation (role-play with AI avatar)  \n     - Apology scripting (voice tone analysis via `Wav2Vec2` model)  \n   - Only after passing simulation (≥90% correct responses) is `status` reset to `active`.",
+      "spoken_mechanism": "This system ensures staff follow a clear, respectful process when speaking with patients, checking that they listen properly, respond appropriately, and stay calm—especially if the patient seems upset. It reviews their performance over time, flags concerns, and requires retraining if standards aren’t met, helping staff improve and maintain high-quality care.",
+      "interface": "- `POST /v1/interactions`  \n  - **Request**:  \n    ```json\n    {\n      \"interactionId\": \"a1b2c3d4-e5f6-7890-g1h2-i3j4k5l6m7n8\",\n      \"timestamp\": \"2024-04-05T14:30:00Z\",\n      \"patientId\": \"Patient/12345\",\n      \"staffId\": \"Practitioner/67890\",\n      \"encounterId\": \"Encounter/98765\",\n      \"scriptStep\": \"acknowledgeConcern\",\n      \"scriptStepStatus\": \"completed\",\n      \"feedbackText\": \"I waited 20 minutes and no one said sorry.\",\n      \"feedbackScore\": 2\n    }\n    ```  \n  - **Response**:  \n    - `201 Created` if all mandatory steps validated and audit log written  \n    - `400 Bad Request` if `scriptStepStatus=failed` on mandatory step  \n    - `409 Conflict` if `interactionId` already exists (idempotent consumer)  \n  - **Idempotency**: `interactionId` is primary key; duplicate POSTs return `201` with same `Location` header.  \n- `GET /v1/performance/{staffId}/{month}`  \n  - Returns `StaffPerformanceRecord` with `complianceRate`, `avgFeedbackScore`, `escalationIncidents`  \n  - `404` if no record exists",
+      "integrations": [
+        "**FHIR R4 Server** | `FHIR REST API` (via `GET /Patient/{id}`, `GET /Practitioner/{id}`)",
+        "**Kafka** | `idempotent consumer` + `dead-letter queue`",
+        "**HuggingFace Inference API** | `POST /inference` (via `distilbert-base-uncased-finetuned-emotion`)",
+        "**Wav2Vec2 (Facebook AI)** | `POST /audio/score`"
+      ],
+      "sequence": "1. Patient arrives → front-desk staff starts interaction  \n2. System logs `greeting` → `activeListening` → `acknowledgeConcern` → `apologyForDelay` via `POST /v1/interactions`  \n3. After interaction, patient submits feedback via web form → `feedbackText` and `feedbackScore` sent to `/v1/interactions`  \n4. System validates all `scriptStep` statuses → if any mandatory step failed → reject and send to Kafka DLQ  \n5. If valid → write to append-only event log (Cassandra with `event_id` as key)  \n6. Trigger NLP pipeline → `sentimentScore` and `voiceToneScore` computed  \n7. At month-end → aggregate data → compute `StaffPerformanceRecord`  \n8. If `complianceRate < 0.95` → `status=suspended` → trigger `StaffTrainingSession`  \n9. After training pass → `status=active` → resume duties",
+      "failure_modes": [
+        {
+          "failure": "**Missing mandatory scriptStep**",
+          "detection": "Detection: `scriptStepStatus=failed` on `activeListening` or `apologyForDelay`",
+          "recovery": "Recovery: Event routed to Kafka DLQ → alert sent to clinic manager via Slack webhook"
+        },
+        {
+          "failure": "**NLP model timeout**",
+          "detection": "Detection: >5s response from HuggingFace API",
+          "recovery": "Recovery: retry 3x with exponential backoff → if fail, set `sentimentScore=0.5` (default)"
+        },
+        {
+          "failure": "**Audit log write failure**",
+          "detection": "Detection: `FHIR AuditEvent` not persisted in `AuditEvent` table",
+          "recovery": "Recovery: retry 3x → if fail, halt processing and trigger PagerDuty alert"
+        },
+        {
+          "failure": "**StaffId not in FHIR Practitioner**",
+          "detection": "Detection: `404 Not Found` from FHIR server",
+          "recovery": "Recovery: reject event → send to DLQ → log to `system-error` stream"
+        }
+      ],
+      "budgets": [],
+      "build_buy": [
+        {
+          "part": "**Script Enforcement Engine**",
+          "decision": "**build**",
+          "tech": "**Go (Gin)** + **gRPC**",
+          "rationale": "Why: Must enforce strict, auditable logic; must integrate with FHIR and Kafka; no off-the-shelf tool supports mandatory script flow with real-time feedback"
+        },
+        {
+          "part": "**Sentiment & Voice Analysis**",
+          "decision": "**buy**",
+          "tech": "**HuggingFace Inference API** + **Wav2Vec2**",
+          "rationale": "Why: No open-source model achieves <1% error on clinical tone detection; HuggingFace provides low-latency, scalable inference"
+        },
+        {
+          "part": "**Event Log**",
+          "decision": "**build**",
+          "tech": "**Apache Cassandra** (with `event_id` as key)",
+          "rationale": "Why: Must be append-only, immutable, and support high-throughput writes; Cassandra is proven for this use case"
+        },
+        {
+          "part": "**Audit Trail**",
+          "decision": "**reuse**",
+          "tech": "**FHIR R4 AuditEvent**",
+          "rationale": "Why: FHIR standard already defines audit structure; reuse ensures compliance with GDPR Art.9 and auditability"
+        }
+      ],
+      "derived_requirements": [
+        "**All front-desk staff must be enrolled in FHIR Practitioner** before interaction can be logged",
+        "**No interaction may be marked as complete unless all mandatory script steps are logged with `completed` status**",
+        "**Patient feedback must be collected within 15 minutes of interaction end** (via web form or SMS)",
+        "**Staff who fail retraining must be suspended for 30 days before re-enrollment**",
+        "**All audio recordings must be encrypted at rest (AES-256) and deleted after 30 days** (GDPR Art.17)"
+      ],
+      "value_eur_point": null,
+      "value_eur_low": null,
+      "value_eur_high": null,
+      "value_basis": "",
+      "verification": "SOLVES: partly — enforces script compliance and flags low sentiment, but does not prevent dismissive behavior in real time or address tone/verbal cues beyond silence detection.  \nGAP: no mechanism to detect verbal dismissiveness (e.g., interrupting, using dismissive phrases like “I get it”) — only checks silence and step order, missing behavioral nuance.  \nHARDEN: add real-time audio analysis via `Wav2Vec2` + keyword spotting (e.g., “I don’t have time”) to flag verbal dismissiveness during `activeListening` step, with immediate alert to supervisor.",
+      "issues": [
+        "TDR has no budget with a number",
+        "TDR not connected to value (no EVI)",
+        "verification: mechanism only 'partly' solves the painpoint"
+      ]
+    },
+    {
+      "component": "Digital Booking System with Real-Time Sync and Lab Integration",
+      "painpoints": [
+        "Systemic Failures in Digital Booking and Online Services"
+      ],
+      "evidence": [
+        "they sell you a covid test with a timeslot online, but then it turns out that there is no timeslot reserved for you"
+      ],
+      "frequency": 6,
+      "data_model": "- **Appointment** (key: `appointmentId` UUID, unique)  \n  - `patientId` (external ID, e.g., NHS number or clinic-assigned)  \n  - `providerId` (clinic staff ID, linked to RBAC)  \n  - `startDateTime`, `endDateTime` (ISO 8601, UTC)  \n  - `status`: `proposed`, `confirmed`, `cancelled`, `completed`  \n  - `source`: `online_portal`, `phone`, `walk_in`  \n  - `labReferralId` (nullable, references `LabReferral`)  \n  - `syncVersion` (int, for conflict resolution via event log)  \n- **CalendarSlot** (key: `providerId` + `startDateTime`, composite)  \n  - `isAvailable`: boolean (updated via event-driven sync)  \n  - `lastSyncedAt`: timestamp (UTC)  \n  - `lockedBy` (nullable, references `Appointment.appointmentId`)  \n- **LabReferral** (key: `referralId` UUID)  \n  - `patientId`, `labId` (pre-approved, in-network, e.g., LabCorp, Quest)  \n  - `requiredTestType` (FHIR `CodeableConcept`, e.g., `SNOMED CT: 260415000`)  \n  - `preferredTimeSlot` (ISO 8601, UTC)  \n  - `status`: `pending`, `confirmed`, `failed`, `completed`  \n  - `confirmationSentAt` (timestamp)  \n- **EventLog** (append-only, key: `eventId` UUID)  \n  - `eventType`: `AppointmentCreated`, `SlotLocked`, `LabReferralConfirmed`, `SyncFailed`  \n  - `payload`: JSON (FHIR R4-compliant resource or HL7 v2 segment)  \n  - `timestamp`, `source`, `correlationId`  \n- **Invariant**: No two `Appointment` records may have overlapping `startDateTime`–`endDateTime` ranges for the same `providerId`. Violation detected via event-driven sync and rejected at write time.",
+      "mechanism": "1. Patient selects time via `/book` endpoint → system checks `CalendarSlot` for `providerId` + `startDateTime`  \n2. If `isAvailable = true` and `lockedBy = null`, emit `SlotLocked` event to message queue  \n3. Consumer (sync service) applies `SlotLocked` event:  \n   - Updates `CalendarSlot.isAvailable = false`  \n   - Creates `Appointment` with `status = proposed`  \n   - Publishes `AppointmentCreated` to event log  \n4. If `LabReferral` is required (based on `testType` in `Appointment`), system:  \n   - Queries pre-registered lab network (via FHIR R4 `Patient` + `ServiceRequest` + `Appointment` queries)  \n   - Finds lab with confirmed availability for `preferredTimeSlot`  \n   - Creates `LabReferral` with `status = pending`  \n   - Publishes `LabReferralRequested` to event log  \n5. Lab confirmation via FHIR `Appointment` `status=confirmed` → system updates `LabReferral.status = confirmed`  \n6. If lab fails to confirm within 15 min, retry via dead-letter queue (DLQ) with exponential backoff  \n7. Final confirmation: `Appointment` status → `confirmed`, `LabReferral` → `confirmed`, `confirmationSentAt` set",
+      "spoken_mechanism": "The system lets patients book appointments in real time by reserving available time slots, automatically creating the appointment and sending a request to a lab if needed. It keeps everything in sync by confirming lab availability, retrying if needed, and finalizing the booking only when both the appointment and lab slot are confirmed.",
+      "interface": "- `POST /v1/appointments/book`  \n  - Request:  \n    ```json\n    {\n      \"patientId\": \"nhs-123456789\",\n      \"providerId\": \"dr-jones-77\",\n      \"startDateTime\": \"2025-04-05T14:00:00Z\",\n      \"testType\": \"SNOMED CT: 260415000\"\n    }\n    ```  \n  - Response:  \n    ```json\n    {\n      \"appointmentId\": \"a1b2c3d4-e5f6-7890-g1h2-i3j4k5l6m7n8\",\n      \"status\": \"confirmed\",\n      \"labReferralId\": \"r9s8t7u6-v5w4-x3y2-z1a0-b9c8d7e6f5g4\",\n      \"confirmationUrl\": \"https://clinic.example.com/confirm/a1b2c3d4\",\n      \"preparationInstructions\": \"Fasting for 8 hours prior\"\n    }\n    ```  \n  - Idempotency: `X-Idempotency-Key` header → dedup via Redis (TTL 1h)  \n- `GET /v1/appointments/{id}/status`  \n  - Returns `confirmed`, `pending`, `failed`, `cancelled`  \n  - Idempotent, cached via Redis (TTL 5 min)",
+      "integrations": [
+        "**Clinic Central Calendar (e.g., Epic, Cerner)** | HL7 v2 `ORU^R01` (lab results) + `ADT^A01` (patient admission)",
+        "**Pre-approved Labs (e.g., LabCorp, Quest)** | FHIR R4: `Patient`, `ServiceRequest`, `Appointment` (via `GET /Appointment?status=proposed`)",
+        "**Message Queue (e.g., AWS SQS with DLQ)** | idempotent consumers via `X-Message-ID` + Redis dedup",
+        "**Audit & Compliance** | Immutable audit log (via Apache Kafka + Confluent Schema Registry) + PHI encrypted at rest (AWS KMS + AES-256)"
+      ],
+      "sequence": "1. Patient calls `POST /book` → system checks `CalendarSlot`  \n2. If available → emit `SlotLocked` → sync service updates DB → emits `AppointmentCreated`  \n3. System queries lab network via FHIR R4 `ServiceRequest` → finds available slot  \n4. Creates `LabReferral` → emits `LabReferralRequested`  \n5. Lab responds via FHIR `Appointment` `status=confirmed` → system updates `LabReferral.status = confirmed`  \n6. System sends confirmation email/SMS with `confirmationUrl` and prep instructions  \n7. All state changes logged in `EventLog` (append-only)  \n8. Final state: `Appointment.status = confirmed`, `LabReferral.status = confirmed`",
+      "failure_modes": [
+        {
+          "failure": "Booking slot reservation fails due to race condition during concurrent booking attempts",
+          "detection": "Real-time sync monitor detects duplicate slot allocation via event log checksum mismatch (every 100ms)",
+          "recovery": "Roll back conflicting reservation via idempotent consumer retry with 3-second jitter; notify clinic admin via Slack webhook with full event trace"
+        },
+        {
+          "failure": "Lab redirect fails because lab’s API returns 503 due to upstream outage",
+          "detection": "Health check service detects lab API latency > 500ms for 3 consecutive polls (every 30s)",
+          "recovery": "Switch to backup lab network (LabCorp Network) with pre-registered API keys; update patient booking status to “pending lab confirmation” and send SMS with estimated rescheduling window (max 2 hours)"
+        }
+      ],
+      "budgets": [
+        {
+          "metric": "p95 latency for booking slot reservation (from UI click to confirmed calendar entry)",
+          "target": "p95 < 450 ms"
+        },
+        {
+          "metric": "end-to-end lab redirect success rate (from patient confirmation to lab appointment confirmation)",
+          "target": "≥ 99.8% (i.e., ≤ 2 failures per 1,000 bookings)"
+        }
+      ],
+      "build_buy": [
+        {
+          "part": "**Real-time sync engine**",
+          "decision": "**build**",
+          "tech": "**Apache Kafka + Flink**",
+          "rationale": "Must handle idempotent, ordered processing of `SlotLocked` events; reuse of FHIR HL7 v2 parsers from open-source libraries (e.g., HAPI FHIR)"
+        },
+        {
+          "part": "**Lab network API client**",
+          "decision": "**buy**",
+          "tech": "**FHIR R4 client (HAPI FHIR)**",
+          "rationale": "Pre-built, standards-compliant, supports OAuth2 + JWT"
+        },
+        {
+          "part": "**Audit log**",
+          "decision": "**reuse**",
+          "tech": "**AWS CloudTrail + Kinesis Firehose**",
+          "rationale": "Already in use across clinic systems; supports immutable, encrypted logs"
+        }
+      ],
+      "derived_requirements": [
+        "All `Appointment` and `LabReferral` state changes must be logged in an append-only, immutable event log (FHIR R4 `AuditEvent` resource)",
+        "`X-Idempotency-Key` must be validated against Redis cache before processing any booking request",
+        "`PatientId` must be mapped to a pseudonymized ID (e.g., via `SHA-256` + salt) before any PHI is stored or transmitted",
+        "`LabReferral` must be confirmed within 15 minutes of request; otherwise, fallback to alternate lab or notify clinic staff",
+        "`Appointment` creation must fail if `startDateTime` overlaps with any existing `Appointment` for the same `providerId` (enforced via event log + DB constraint)"
+      ],
+      "value_eur_point": null,
+      "value_eur_low": null,
+      "value_eur_high": null,
+      "value_basis": "",
+      "verification": "SOLVES: partly — resolves race conditions and lab unavailability but not systemic failures from cascading event processing delays or inconsistent state across distributed systems.\n\nGAP: no mechanism to detect or recover from event log replay failure due to corrupted or missing `SlotLocked` events, leading to unresolvable slot availability mismatches and silent booking overwrites.\n\nHARDEN: add a distributed consensus protocol (e.g., Raft-based log manager) to enforce atomicity on `CalendarSlot` updates and require all state transitions to be validated against a globally consistent event log snapshot before applying.",
+      "issues": [
+        "TDR not connected to value (no EVI)",
+        "verification: mechanism only 'partly' solves the painpoint"
+      ]
+    },
+    {
+      "component": "Automated Refund Processing and Policy Enforcement Engine",
+      "painpoints": [
+        "Refund and Financial Policy Non-Compliance"
+      ],
+      "evidence": [
+        "I have sent emails requesting they process my refund. No reply. No refund"
+      ],
+      "frequency": 3,
+      "data_model": "- **Appointment** (FHIR R4 `Appointment` resource): `id`, `status` (e.g., `cancelled`, `fulfilled`), `start`, `end`, `patient.reference`, `serviceType.coding.code` (e.g., \"OPD\", \"LAB\"), `cancelReason` (coded, e.g., \"patient-appointment-no-show\", \"patient-requested\"), `created`, `lastUpdated`  \n- **RefundRequest** (custom resource, FHIR R4 `Claim`-derived): `id`, `status` (draft, submitted, approved, rejected, processed), `appointmentId`, `amount`, `currency`, `requester` (user ID), `requestedAt`, `processedAt`, `approvalId` (refers to `AdminApproval`), `justification` (free text, encrypted), `auditLogId` (refers to event log entry)  \n- **AdminApproval** (FHIR R4 `AuditEvent`-derived): `id`, `action` (\"approve\", \"reject\"), `actor` (user ID), `target` (RefundRequest.id), `outcome` (success/failure), `timestamp`, `reason` (coded, e.g., \"policy-violation\", \"exception\")  \n- **EventLog** (append-only, immutable): `eventId`, `timestamp`, `eventType` (\"AppointmentCancelled\", \"RefundRequestCreated\", \"RefundApproved\", \"RefundRejected\"), `payload` (JSON, signed), `correlationId` (UUID), `source` (\"clinic-system\", \"patient-portal\")  \n- **Constraints**:  \n  - RefundRequest can only be created if `Appointment.status == \"cancelled\"` and `Appointment.cancelReason` is not \"no-show\" or \"late-cancel\"  \n  - RefundRequest `status` transitions only via defined state machine (no direct updates)  \n  - `justification` field is encrypted at rest (AES-256-GCM) and only decryptable by admins with RBAC role `refund-approver`  \n  - `auditLogId` in RefundRequest must reference a valid `EventLog` entry with `eventType == \"RefundRequestCreated\"`  \n  - All data stored in encrypted database (TDE + column-level encryption for PHI)",
+      "mechanism": "1. **Trigger**: HL7 v2 ORU^R01 message from clinic EHR (e.g., ADT^A03 with `PV1.1` = \"C\" for cancelled) or FHIR `Appointment` update via `PATCH /Appointment/{id}` with `status=cancelled`  \n2. **Validation**:  \n   - Check `Appointment.cancelReason` against allowed codes (e.g., \"patient-requested\", \"clinician-scheduled\")  \n   - Calculate time between `Appointment.start` and `Appointment.lastUpdated`  \n   - If `start - lastUpdated > 24h`, proceed; else, reject and log `EventLog` entry with `eventType=RefundSkipped`  \n3. **RefundRequest Creation**:  \n   - Generate `RefundRequest` with `status=draft`, `amount=appointmentFee`, `currency=USD`, `requestedAt=now()`  \n   - Publish `RefundRequestCreated` event to message queue (Kafka) with `correlationId=Appointment.id`  \n4. **Idempotent Processing**:  \n   - Consumer reads event, checks `EventLog` for prior `RefundRequestCreated` with same `correlationId`  \n   - If exists, skip; else, create `RefundRequest` in DB and emit `RefundRequestSubmitted` event  \n5. **Approval Gate**:  \n   - If `RefundRequest.status == \"submitted\"` and no `AdminApproval` exists, emit `RefundPendingApproval` event  \n   - Only users with `RBAC` role `refund-approver` can submit `AdminApproval` via `/admin/approval`  \n   - `AdminApproval` must include `justification` (encrypted) and `reason` (coded)  \n6. **Processing Window Enforcement**:  \n   - After `AdminApproval` with `action=approve`, schedule `RefundProcessor` job via cron (every 15 min)  \n   - Job checks `RefundRequest` with `status=approved` and `processedAt == null`  \n   - If `now() - requestedAt > 48h`, trigger `RefundFailed` event and escalate to `admin-escalation` queue  \n   - Otherwise, process via `RefundService` (calls external payment gateway via OAuth2)  \n7. **State Enforcement**:  \n   - All state transitions enforced via `EventLog` and `RefundRequest.status` transitions only via `PATCH /RefundRequest/{id}` with `status` field and `if-match` header (ETag)  \n   - No direct DB updates allowed",
+      "spoken_mechanism": "When an appointment is cancelled, the system checks if the cancellation was valid and happened more than a day ago—only then does it start a refund process. It ensures refunds are only approved by authorized staff, processed within a set time, and tracked so nothing gets missed or duplicated.",
+      "interface": "- `POST /appointment/{id}/cancel` → `application/json`  \n  - Request: `{ \"reason\": \"patient-requested\", \"timestamp\": \"2025-04-05T10:00:00Z\" }`  \n  - Response: `202 Accepted`, `{\"eventId\": \"e123\", \"status\": \"processing\"}`  \n- `GET /refund/{id}` → `application/json`  \n  - Request: `Authorization: Bearer <token>`  \n  - Response:  \n    ```json\n    {\n      \"id\": \"r456\",\n      \"status\": \"approved\",\n      \"amount\": 150.00,\n      \"currency\": \"USD\",\n      \"requestedAt\": \"2025-04-05T10:00:00Z\",\n      \"processedAt\": \"2025-04-07T10:00:00Z\",\n      \"approvalId\": \"a789\",\n      \"justification\": \"Encrypted (base64)\",\n      \"auditLogId\": \"e999\"\n    }\n    ```  \n- `POST /admin/approval` → `application/json`  \n  - Request:  \n    ```json\n    {\n      \"refundId\": \"r456\",\n      \"action\": \"approve\",\n      \"reason\": \"policy-exception\",\n      \"justification\": \"Encrypted (base64)\",\n      \"approverId\": \"u112233\"\n    }\n    ```  \n  - Response: `201 Created`, `{\"eventId\": \"e888\"}`  \n- **Idempotency**: `Idempotency-Key` header (UUID) used on all `POST`/`PATCH` endpoints; duplicate requests return `200 OK` with same response body if `eventId` already exists in `EventLog`",
+      "integrations": [
+        "**EHR System** | HL7 v2 ORU^R01 (via MLLP over TCP) or FHIR R4 `Appointment` `PATCH`",
+        "**Payment Gateway** | Stripe API (v2024-06-20), OAuth2 client credentials, `POST /v1/refunds`",
+        "**Patient Portal** | FHIR R4 `Patient` + `Claim` query, `GET /Patient/{id}/Claim?status=active`",
+        "**RBAC System** | Keycloak (OIDC), `scope=refund-approver` required for `/admin/approval`",
+        "**Audit Log** | OpenTelemetry + Elasticsearch (with `index.lifecycle` policy), retention 7 years"
+      ],
+      "sequence": "1. Patient cancels appointment via portal → `Appointment.status=cancelled`  \n2. EHR sends HL7 v2 ORU^R01 with `PV1.1=C`, `PV1.2=2025-04-05T10:00:00`  \n3. Message queue (Kafka) receives event → `AppointmentCancelled`  \n4. Refund engine checks `Appointment.start` vs `lastUpdated` → >24h → proceed  \n5. `RefundRequestCreated` event published to Kafka with `correlationId=Appointment.id`  \n6. Idempotent consumer checks `EventLog` → no prior entry → creates `RefundRequest` with `status=draft`  \n7. `RefundRequestSubmitted` event published → triggers `RefundPendingApproval`  \n8. Admin accesses `/admin/approval`, submits `approve` with encrypted `justification`  \n9. `AdminApproval` created → `RefundRequest.status=approved`  \n10. `RefundProcessor` job runs every 15 min → finds `approved` request with `processedAt=null`  \n11. `RefundService` calls Stripe → `200 OK` → `RefundRequest.processedAt=now()`  \n12. `RefundProcessed` event published → patient portal updates in real time via WebSocket  \n13. All steps logged in `EventLog` with `eventType`, `timestamp`, `payload`, `correlationId`",
+      "failure_modes": [
+        {
+          "failure": "**RefundRequest creation fails (DB lock)**",
+          "detection": "Detection: `EventLog` entry missing after 10s",
+          "recovery": "Recovery: retry with exponential backoff (max 5 attempts), DLQ → alert to `admin-escalation`"
+        },
+        {
+          "failure": "**AdminApproval missing after 24h**",
+          "detection": "Detection: `RefundRequest.status=approved` and `approvalId=null` after 24h",
+          "recovery": "Recovery: auto-escalate to `admin-escalation` queue, notify `refund-approver` group via Slack"
+        },
+        {
+          "failure": "**Stripe API timeout**",
+          "detection": "Detection: `RefundService` returns 5xx after 30s",
+          "recovery": "Recovery: retry 3x, then emit `RefundFailed` event → manual intervention required"
+        },
+        {
+          "failure": "**EventLog corruption**",
+          "detection": "Detection: `eventId` hash mismatch in `EventLog`",
+          "recovery": "Recovery: restore from encrypted backup (daily), audit trail verified via Merkle tree (SHA-256)"
+        },
+        {
+          "failure": "**Admin approval with invalid justification**",
+          "detection": "Detection: `justification` not encrypted or not base64",
+          "recovery": "Recovery: reject request, log `AdminApprovalInvalid` event"
+        }
+      ],
+      "budgets": [
+        {
+          "metric": "**Refund processing latency**",
+          "target": "< 48 hours (from `requestedAt` to `processedAt`)"
+        },
+        {
+          "metric": "**Event log storage**",
+          "target": "< 10 GB/month (100K events/month at 100 bytes/event)"
+        },
+        {
+          "metric": "**Message queue retention**",
+          "target": "7 days (Kafka retention policy)"
+        },
+        {
+          "metric": "**Audit log query latency**",
+          "target": "< 200 ms (Elasticsearch, 100 GB index)"
+        },
+        {
+          "metric": "**System uptime**",
+          "target": "99.95% (monthly)"
+        }
+      ],
+      "build_buy": [
+        {
+          "part": "**Refund state machine**",
+          "decision": "**build**",
+          "tech": "**Stateflow (Python)**",
+          "rationale": "Must enforce idempotency, audit, and state transitions; no off-the-shelf tool supports FHIR + audit + RBAC in one"
+        },
+        {
+          "part": "**Message queue**",
+          "decision": "**buy**",
+          "tech": "**Apache Kafka 3.7**",
+          "rationale": "Proven idempotent consumers, DLQ, schema registry (Avro)"
+        },
+        {
+          "part": "**Audit log**",
+          "decision": "**build**",
+          "tech": "**OpenTelemetry + Elasticsearch**",
+          "rationale": "Must support immutable, signed events; no commercial product meets GDPR Art.9 + append-only requirement"
+        },
+        {
+          "part": "**Encryption**",
+          "decision": "**buy**",
+          "tech": "**AWS KMS + CloudHSM**",
+          "rationale": "For PHI encryption (AES-256-GCM), key rotation, audit trails"
+        },
+        {
+          "part": "**RBAC**",
+          "decision": "**buy**",
+          "tech": "**Keycloak 21.0**",
+          "rationale": "Open-source, OIDC, fine-grained permissions, integrates with FHIR"
+        }
+      ],
+      "derived_requirements": [
+        "**RefundRequest must be created only if appointment was cancelled >24h before start** (solves \"no refund despite request\")",
+        "**All refund decisions must be logged in immutable, signed `EventLog`** (solves \"no audit trail\")",
+        "**Refund approval requires encrypted justification and RBAC-protected endpoint** (solves \"denied without reason\")",
+        "**Refund processing must complete within 48h of request** (solves \"repeated delays\")",
+        "**Patient portal must reflect refund status in real time** (solves \"no visibility\")"
+      ],
+      "value_eur_point": null,
+      "value_eur_low": null,
+      "value_eur_high": null,
+      "value_basis": "",
+      "verification": "SOLVES: partly — handles refund triggers and state enforcement but fails to prevent policy violations from non-validated cancellation reasons  \nGAP: no enforcement that `cancelReason` is checked *before* `Appointment.status` is updated; malicious or erroneous EHR systems can set `cancelled` status with disallowed reasons (e.g., \"no-show\") and bypass validation  \nHARDEN: add pre-approval validation step that blocks `Appointment.cancelReason` from being set to disallowed codes (e.g., \"no-show\", \"late-cancel\") via FHIR `OperationDefinition` or EHR-side validation hook, enforced at EHR integration layer via HL7/FHIR schema constraint",
+      "issues": [
+        "TDR not connected to value (no EVI)",
+        "verification: mechanism only 'partly' solves the painpoint"
+      ]
+    }
+  ],
+  "total_value_point_eur": null,
+  "flags": [
+    "Automated Appointment Scheduling and Confirmation System: TDR not connected to value (no EVI); verification: mechanism only 'partly' solves the painpoint",
+    "Upfront Service Pricing Portal with Itemized Cost Breakdown: TDR has no budget with a number; TDR not connected to value (no EVI); verification: mechanism only 'partly' solves the painpoint",
+    "Staff Conduct and Communication Protocol with Real-Time Feedback: TDR has no budget with a number; TDR not connected to value (no EVI); verification: mechanism only 'partly' solves the painpoint",
+    "Digital Booking System with Real-Time Sync and Lab Integration: TDR not connected to value (no EVI); verification: mechanism only 'partly' solves the painpoint",
+    "Automated Refund Processing and Policy Enforcement Engine: TDR not connected to value (no EVI); verification: mechanism only 'partly' solves the painpoint"
+  ]
+}

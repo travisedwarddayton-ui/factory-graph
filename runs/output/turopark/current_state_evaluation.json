@@ -1,0 +1,146 @@
+{
+  "segment": "medical clinics",
+  "review_total": 406,
+  "complaint_total": 75,
+  "complaint_share": 0.1847,
+  "timeliness": 0.212,
+  "timeliness_note": "timeliness from 75 dated reviews",
+  "pains": [
+    {
+      "label": "booking / scheduling failures",
+      "finding": "patients booked into the same slot — or no real slot at all",
+      "scope": "addressable",
+      "frequency": 38,
+      "prevalence": 0.2436,
+      "severity": "high",
+      "severity_weight": 1.5,
+      "mean_rating": null,
+      "severity_intensity": null,
+      "validity": 1.0,
+      "relevance": 1.0,
+      "ivi": 0.0516,
+      "bvi": 0.0516,
+      "loss_channels": [
+        "reputation"
+      ],
+      "severity_weighted_prevalence": 0.3654,
+      "priority_score": 0.3654,
+      "priority_rank": 1
+    },
+    {
+      "label": "refunds / surprise billing / pricing",
+      "finding": "surprise charges, and refunds that never arrive",
+      "scope": "addressable",
+      "frequency": 34,
+      "prevalence": 0.2179,
+      "severity": "high",
+      "severity_weight": 1.5,
+      "mean_rating": null,
+      "severity_intensity": null,
+      "validity": 1.0,
+      "relevance": 1.0,
+      "ivi": 0.0462,
+      "bvi": 0.0462,
+      "loss_channels": [
+        "reputation"
+      ],
+      "severity_weighted_prevalence": 0.3269,
+      "priority_score": 0.3269,
+      "priority_rank": 2
+    },
+    {
+      "label": "wait times / no-shows / reminders",
+      "finding": "patients waiting 30 minutes or more, with no reminder",
+      "scope": "addressable",
+      "frequency": 29,
+      "prevalence": 0.1859,
+      "severity": "medium",
+      "severity_weight": 1.0,
+      "mean_rating": null,
+      "severity_intensity": null,
+      "validity": 1.0,
+      "relevance": 1.0,
+      "ivi": 0.0394,
+      "bvi": 0.0394,
+      "loss_channels": [
+        "reputation"
+      ],
+      "severity_weighted_prevalence": 0.1859,
+      "priority_score": 0.1859,
+      "priority_rank": 3
+    },
+    {
+      "label": "reception attitude / professionalism",
+      "finding": "a cold welcome at the front desk",
+      "scope": "addressable",
+      "frequency": 17,
+      "prevalence": 0.109,
+      "severity": "high",
+      "severity_weight": 1.5,
+      "mean_rating": 1.0,
+      "severity_intensity": 1.0,
+      "validity": 1.0,
+      "relevance": 1.0,
+      "ivi": 0.0231,
+      "bvi": 0.0231,
+      "loss_channels": [
+        "reputation"
+      ],
+      "severity_weighted_prevalence": 0.1635,
+      "priority_score": 0.1635,
+      "priority_rank": 4
+    },
+    {
+      "label": "unanswered messages / language",
+      "finding": "messages left unanswered for days, in any language",
+      "scope": "addressable",
+      "frequency": 17,
+      "prevalence": 0.109,
+      "severity": "high",
+      "severity_weight": 1.5,
+      "mean_rating": null,
+      "severity_intensity": null,
+      "validity": 1.0,
+      "relevance": 1.0,
+      "ivi": 0.0231,
+      "bvi": 0.0231,
+      "loss_channels": [
+        "reputation"
+      ],
+      "severity_weighted_prevalence": 0.1635,
+      "priority_score": 0.1635,
+      "priority_rank": 5
+    },
+    {
+      "label": "clinical / treatment quality",
+      "finding": "",
+      "scope": "out_of_scope",
+      "frequency": 21,
+      "prevalence": 0.1346,
+      "severity": "high",
+      "severity_weight": 1.5,
+      "mean_rating": null,
+      "severity_intensity": null,
+      "validity": 1.0,
+      "relevance": 0.3,
+      "ivi": 0.0285,
+      "bvi": 0.0086,
+      "loss_channels": [
+        "retention",
+        "wallet_share",
+        "reputation",
+        "operational"
+      ],
+      "severity_weighted_prevalence": 0.2019,
+      "priority_score": 0.0606,
+      "priority_rank": 6
+    }
+  ],
+  "diagnosis_coverage": 0.0,
+  "addressable_count": 5,
+  "out_of_scope_count": 1,
+  "severity_mix_index": null,
+  "severity_note": "severity ungrounded — supporting-review ratings unavailable for 4/5 addressable pains (fail closed)",
+  "money": null,
+  "flags": []
+}

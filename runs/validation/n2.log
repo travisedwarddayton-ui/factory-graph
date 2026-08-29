@@ -1,0 +1,24 @@
+
+================================================================================
+CASE: Centro Médico Teknon
+  status: escalated | words: 2129 (budget 2100) | sections 13
+  JARGON (allow brand): [('product/infra', 'idempotent'), ('product/infra', 'projection'), ('product/infra', 'idempotent'), ('product/infra', 'projection'), ('product/infra', 'p95'), ('product/infra', 'idempotent')]
+  EURO figures: NONE | money(eval): None
+  ECONOMICS: uplift 25% stated=True | 'percentage point' misuse: False | € withheld: True
+  QUOTES: capabilities with a verbatim quote = 6/7
+  COHERENCE: 'CliniFlow' x16 | evaluation severity_mix=0.6586 gate=clean
+  residual: ["platform_intro: jargon — spoken product/infra 'idempotent' (say what it DOES)", "case_1: jargon — spoken product/infra 'idempotent' (say what it DOES)", "case_2: jargon — spoken product/infra 'p95' (say what it DOES)", "case_3: jargon — spoken product/infra 'idempotent' (say what it DOES)", "case_4: hype/multiplier '99%'", "case_6: jargon — spoken product/infra 'idempotent' (say what it DOES)", 'case_7: missing a verbatim patient quote (use a pinned quote word-for-word)']
+  OUTPUT: /mnt/projects/dev/factory-graph/runs/validation/teknon_cache/unified_transcript.md
+
+================================================================================
+CASE: Turó Park
+  status: escalated | words: 1699 (budget 2100) | sections 11
+  JARGON (allow brand): [('product/infra', 'dead-letter'), ('product/infra', 'dead-letter')]
+  EURO figures: NONE | money(eval): None
+  ECONOMICS: uplift 25% stated=True | 'percentage point' misuse: False | € withheld: True
+  QUOTES: capabilities with a verbatim quote = 4/5
+  COHERENCE: 'ClinicFlow' x15 | evaluation severity_mix=0.8977 gate=clean
+  residual: ["case_2: invented rate 'times a month' (frequencies are corpus totals)", "case_3: jargon — spoken product/infra 'dead-letter' (say what it DOES)", 'case_5: missing a verbatim patient quote (use a pinned quote word-for-word)', "case_5: ungrounded stat '24 hours'", "case_5: jargon — spoken product/infra 'dead-letter' (say what it DOES)"]
+  OUTPUT: /mnt/projects/dev/factory-graph/runs/validation/turopark_cache/unified_transcript.md
+
+N>1 validation complete.

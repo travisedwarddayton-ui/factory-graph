@@ -1,0 +1,243 @@
+{
+  "currency": "EUR",
+  "method": [
+    "Recoverable € = ONE annual pool (customers/yr × at-risk-rate × recovery-rate × value/customer), split across problems by frequency×severity — so the parts SUM to the headline (one engine).",
+    "Directional only — provide customers/yr, value/customer, at-risk & recovery rates to compute €.",
+    "IVI/BVI (Infonomics foundational indices) used for PRIORITIZATION only, not as the € figure.",
+    "timeliness from 75 dated reviews"
+  ],
+  "issues": [
+    {
+      "pain_label": "Poor Appointment Management and Communication Failures",
+      "scope": "addressable",
+      "channels": [
+        "acquisition",
+        "retention",
+        "wallet_share"
+      ],
+      "weight": 22.5,
+      "ivi": 0.0677,
+      "bvi": 0.0677,
+      "terms": {
+        "validity": 1.0,
+        "coverage": 0.3191,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": null,
+      "evi_high_eur": null,
+      "evi_point_eur": null,
+      "attribution_low": 0.0,
+      "attribution_high": 0.0,
+      "confidence": "directional",
+      "drivers": [
+        "diagnosis.frequency",
+        "severity",
+        "pool_share"
+      ],
+      "needs": [
+        "customers_per_year",
+        "avg_customer_value_eur",
+        "annual_at_risk_rate",
+        "recovery_rate"
+      ]
+    },
+    {
+      "pain_label": "Misleading or Inflated Pricing and Hidden Fees",
+      "scope": "addressable",
+      "channels": [
+        "acquisition",
+        "wallet_share",
+        "reputation"
+      ],
+      "weight": 18.0,
+      "ivi": 0.0541,
+      "bvi": 0.0541,
+      "terms": {
+        "validity": 1.0,
+        "coverage": 0.2553,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": null,
+      "evi_high_eur": null,
+      "evi_point_eur": null,
+      "attribution_low": 0.0,
+      "attribution_high": 0.0,
+      "confidence": "directional",
+      "drivers": [
+        "diagnosis.frequency",
+        "severity",
+        "pool_share"
+      ],
+      "needs": [
+        "customers_per_year",
+        "avg_customer_value_eur",
+        "annual_at_risk_rate",
+        "recovery_rate"
+      ]
+    },
+    {
+      "pain_label": "Unprofessional and Dismissive Staff Behavior",
+      "scope": "addressable",
+      "channels": [
+        "acquisition",
+        "retention",
+        "reputation"
+      ],
+      "weight": 12.0,
+      "ivi": 0.0361,
+      "bvi": 0.0361,
+      "terms": {
+        "validity": 1.0,
+        "coverage": 0.1702,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": null,
+      "evi_high_eur": null,
+      "evi_point_eur": null,
+      "attribution_low": 0.0,
+      "attribution_high": 0.0,
+      "confidence": "directional",
+      "drivers": [
+        "diagnosis.frequency",
+        "severity",
+        "pool_share"
+      ],
+      "needs": [
+        "customers_per_year",
+        "avg_customer_value_eur",
+        "annual_at_risk_rate",
+        "recovery_rate"
+      ]
+    },
+    {
+      "pain_label": "Systemic Failures in Digital Booking and Online Services",
+      "scope": "addressable",
+      "channels": [
+        "acquisition",
+        "retention",
+        "operational"
+      ],
+      "weight": 9.0,
+      "ivi": 0.0271,
+      "bvi": 0.0271,
+      "terms": {
+        "validity": 1.0,
+        "coverage": 0.1277,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": null,
+      "evi_high_eur": null,
+      "evi_point_eur": null,
+      "attribution_low": 0.0,
+      "attribution_high": 0.0,
+      "confidence": "directional",
+      "drivers": [
+        "diagnosis.frequency",
+        "severity",
+        "pool_share"
+      ],
+      "needs": [
+        "customers_per_year",
+        "avg_customer_value_eur",
+        "annual_at_risk_rate",
+        "recovery_rate"
+      ]
+    },
+    {
+      "pain_label": "Refund and Financial Policy Non-Compliance",
+      "scope": "addressable",
+      "channels": [
+        "retention",
+        "wallet_share",
+        "reputation"
+      ],
+      "weight": 4.5,
+      "ivi": 0.0135,
+      "bvi": 0.0135,
+      "terms": {
+        "validity": 1.0,
+        "coverage": 0.0638,
+        "relevance": 1.0,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": null,
+      "evi_high_eur": null,
+      "evi_point_eur": null,
+      "attribution_low": 0.0,
+      "attribution_high": 0.0,
+      "confidence": "directional",
+      "drivers": [
+        "diagnosis.frequency",
+        "severity",
+        "pool_share"
+      ],
+      "needs": [
+        "customers_per_year",
+        "avg_customer_value_eur",
+        "annual_at_risk_rate",
+        "recovery_rate"
+      ]
+    },
+    {
+      "pain_label": "Inadequate or Unsafe Medical Care",
+      "scope": "out_of_scope",
+      "channels": [
+        "retention",
+        "reputation",
+        "operational"
+      ],
+      "weight": 4.5,
+      "ivi": 0.0135,
+      "bvi": 0.0041,
+      "terms": {
+        "validity": 1.0,
+        "coverage": 0.0638,
+        "relevance": 0.3,
+        "timeliness": 0.212,
+        "scarcity": 1.0,
+        "useful_life": 0.212
+      },
+      "evi_low_eur": null,
+      "evi_high_eur": null,
+      "evi_point_eur": null,
+      "attribution_low": 0.0,
+      "attribution_high": 0.0,
+      "confidence": "directional",
+      "drivers": [
+        "diagnosis.frequency",
+        "severity",
+        "pool_share"
+      ],
+      "needs": [
+        "customers_per_year",
+        "avg_customer_value_eur",
+        "annual_at_risk_rate",
+        "recovery_rate"
+      ]
+    }
+  ],
+  "recoverable_evi_point_eur": null,
+  "recoverable_evi_low_eur": null,
+  "recoverable_evi_high_eur": null,
+  "remediation_cost_eur": null,
+  "net_recoverable_evi_eur": null,
+  "problem_evi_point_eur": null,
+  "sources": [],
+  "flags": [
+    "QUANTIFY: directional only — no client volume/value; provide them to compute €."
+  ]
+}

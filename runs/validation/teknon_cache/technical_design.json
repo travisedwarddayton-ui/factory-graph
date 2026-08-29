@@ -1,0 +1,660 @@
+{
+  "segment": "medical clinic",
+  "tdrs": [
+    {
+      "component": "Triage Prioritization Engine",
+      "painpoints": [
+        "Systemic delays and poor triage in emergency and outpatient care"
+      ],
+      "evidence": [
+        "Wait 3 hours for a consultation for 200€ and still not get it."
+      ],
+      "frequency": 82,
+      "data_model": "- **PatientCase** (key: `caseId` UUID, immutable after creation)  \n  - `arrivalTime`: ISO8601 timestamp (required)  \n  - `triageAcuity`: enum (1: Critical, 2: Emergency, 3: Urgent, 4: Standard, 5: Non-urgent) — mapped via **Manchester Triage System (MTS)** logic  \n  - `clinicalFlags`: array of strings (e.g., \"hypotensive\", \"altered mental status\", \"chest pain\") — validated against **SNOMED CT** codes (e.g., 2251000179103)  \n  - `assignedPathway`: `pathwayId` (UUID) — nullable until routed  \n  - `waitTimeEstimate`: float (minutes), derived from historical data (see *BUDGETS*)  \n  - `status`: enum (`received`, `triaged`, `routed`, `inProgress`, `completed`, `abandoned`)  \n  - `sourceSystem`: string (e.g., \"EMR-Intake\", \"Telehealth-App\") — validated via FHIR `PractitionerRole` reference  \n- **TriageRule** (key: `ruleId` UUID, immutable)  \n  - `priority`: int (1–5), aligns with **Emergency Severity Index (ESI) v4**  \n  - `conditions`: JSON array of `{\"field\": \"vitalSigns.systolicBP\", \"operator\": \"lt\", \"value\": 90}` — supports `lt`, `gt`, `eq`, `in`, `notIn`  \n  - `action`: `{\"routeTo\": \"CriticalCare\", \"notify\": [\"nurseSupervisor\", \"onCallMD\"]}` — supports `routeTo`, `notify`, `delayFor` (seconds)  \n  - `validFrom`: ISO8601, `validTo`: ISO8601 — enables time-bound rule activation  \n- **WaitTimeProfile** (key: `pathwayId` UUID)  \n  - `avgWaitTime`: float (minutes), updated via **exponential moving average (EMA)** over last 100 cases  \n  - `peakLoadFactor`: float (0.0–1.0), derived from historical hourly load patterns (e.g., 14:00–16:00 = 0.85)  \n  - `capacityThreshold`: int (max concurrent cases) — dynamically adjusted via **adaptive queueing**  \n- **Invariant**: A `PatientCase` must transition through `received` → `triaged` → `routed` → `inProgress` → `completed` or `abandoned`. No backtracking allowed.  \n- **Constraint**: `triageAcuity` must be determined within 90 seconds of `arrivalTime` via **real-time rule evaluation**.",
+      "mechanism": "1. On `PatientCase` arrival, validate FHIR `Patient` and `Observation` resources (e.g., vitals, chief complaint) via **HL7 v2.5.1** or **FHIR R4** (e.g., `Observation.code.coding[system=SNOMED-CT]`)  \n2. Apply **Manchester Triage System (MTS)** logic:  \n   - If `vitalSigns.systolicBP < 90` OR `GCS < 13` OR `respiratoryRate > 30` → acuity = 1 (Critical)  \n   - Else if `chestPain` OR `alteredMentalStatus` → acuity = 2 (Emergency)  \n   - Else if `diabetes` + `systolicBP < 100` → acuity = 3 (Urgent)  \n3. Evaluate active **TriageRule**s (filtered by `validFrom` ≤ `arrivalTime` ≤ `validTo`) in priority order (1–5).  \n4. For each rule:  \n   - Parse `conditions` using **JSONPath** (e.g., `$.vitalSigns.systolicBP`)  \n   - Apply `operator` logic (e.g., `lt`, `in`) with type-safe coercion (e.g., string → float)  \n   - If all conditions match → apply `action`  \n5. If no rule matches, default to **ESI v4** algorithm:  \n   - Acuity 1: `criticalCare` pathway  \n   - Acuity 2: `emergency` pathway  \n   - Acuity 3: `urgentCare` pathway  \n   - Acuity 4–5: `standardCare` pathway  \n6. Route case to `pathwayId` with lowest `waitTimeEstimate` (from `WaitTimeProfile`) and `capacityThreshold` > 0.  \n7. Update `PatientCase.status` to `routed` and emit `CaseRouted` event.",
+      "spoken_mechanism": "When a patient arrives, the system checks their vital signs and symptoms to quickly determine how urgent their care needs are, ensuring the most critical patients get seen first. It then assigns them to the right care pathway based on their condition and availability, so they receive timely and appropriate treatment.",
+      "interface": "- `POST /v1/cases`  \n  - **Request**: FHIR R4 `Bundle` (type=collection) containing:  \n    - `Patient` (with `identifier` and `name`)  \n    - `Observation` (e.g., `vitalSigns.systolicBP`, `GCS`, `respiratoryRate`)  \n    - `Condition` (e.g., `chestPain`, `diabetes`)  \n    - `PractitionerRole` (for `sourceSystem`)  \n  - **Response**:  \n    - `202 Accepted` → `{ \"caseId\": \"a1b2c3d4-e5f6-7890-g1h2-i3j4k5l6m7n8\", \"status\": \"received\", \"timestamp\": \"2025-04-05T10:00:00Z\" }`  \n    - `400 Bad Request` if FHIR validation fails (e.g., missing `vitalSigns.systolicBP`)  \n  - **Idempotency**: `caseId` in `X-Idempotency-Key` header → deduplicate via Redis (TTL 1h)  \n- `GET /v1/cases/{caseId}/status`  \n  - **Response**:  \n    - `200 OK` → `{ \"caseId\": \"...\", \"status\": \"routed\", \"assignedPathway\": \"criticalCare\", \"waitTimeEstimate\": 12.5 }`  \n    - `404 Not Found` if case not in event log",
+      "integrations": [
+        "**EMR System** | **FHIR R4** (via `POST /fhir/Patient`, `Observation`, `Condition`)",
+        "**Nurse Call System** | **MQTT over TLS** (topic: `alerts/triage/{caseId}`)",
+        "**Scheduling Engine** | **gRPC** (method: `AssignToProvider`) — payload: `{ \"caseId\", \"providerId\", \"estimatedStart\" }`",
+        "**Audit Log** | **Apache Kafka** (topic: `audit-log`) — messages: `{ \"event\": \"CaseRouted\", \"userId\": \"nurse123\", \"timestamp\": \"...\", \"caseId\": \"...\" }` — encrypted at rest (AES-256-GCM), immutable"
+      ],
+      "sequence": "1. `PatientCase` arrives via FHIR `Bundle` → validated → `received`  \n2. `TriageRule` engine evaluates all active rules → `triageAcuity` set → `triaged`  \n3. `WaitTimeProfile` lookup → `pathwayId` selected → `routed`  \n4. `CaseRouted` event published to Kafka → triggers `AssignToProvider` gRPC call  \n5. `status` updated to `inProgress` → `pathway` provider assigned  \n6. `completed` or `abandoned` (after 120 min idle) → final state  \n- **State Transitions**: `received` → `triaged` → `routed` → `inProgress` → `completed` (or `abandoned`)  \n- **Event-Driven**: All state changes logged to **append-only event log** (Kafka) with `caseId` as key",
+      "failure_modes": [
+        {
+          "failure": "**Rule Evaluation Timeout**",
+          "detection": "10s timeout in rule engine",
+          "recovery": "Retry up to 3 times with exponential backoff (Jitter)"
+        },
+        {
+          "failure": "**Kafka Producer Failure**",
+          "detection": "`CaseRouted` event not delivered",
+          "recovery": "Dead-letter queue (DLQ) → retry with circuit breaker (Hystrix)"
+        },
+        {
+          "failure": "**Provider Assignment Failure**",
+          "detection": "gRPC timeout or 5xx",
+          "recovery": "Mark `caseId` as `failedToRoute`, notify `onCallMD` via MQTT"
+        },
+        {
+          "failure": "**Audit Log Write Failure**",
+          "detection": "Detect via checksum mismatch on replay",
+          "recovery": "Rebuild from event log + retry with idempotent write"
+        },
+        {
+          "failure": "**Data Corruption**",
+          "detection": "FHIR `Observation` with invalid `valueQuantity`",
+          "recovery": "Reject with `400` and log to DLQ"
+        }
+      ],
+      "budgets": [
+        {
+          "metric": "**WaitTimeEstimate Accuracy**",
+          "target": "< 15% error (RMSE) vs. actual wait time (measured over 30 days)"
+        },
+        {
+          "metric": "**Triage Latency**",
+          "target": "95% of cases triaged within 90 seconds of arrival"
+        },
+        {
+          "metric": "**Event Log Retention**",
+          "target": "7 years (immutable, encrypted)"
+        },
+        {
+          "metric": "**Rule Evaluation Throughput**",
+          "target": "1,000 cases/sec (peak) on 4-core VM (16GB RAM)"
+        }
+      ],
+      "build_buy": [
+        {
+          "part": "**Rule Engine**",
+          "decision": "**build**",
+          "tech": "**Drools 7.40** (supports JSONPath, temporal logic, and rule versioning)",
+          "rationale": "Why: Must integrate with SNOMED CT, support time-bound rules, and allow audit of rule execution"
+        },
+        {
+          "part": "**Event Log**",
+          "decision": "**build**",
+          "tech": "**Apache Kafka 3.7** (with log compaction, idempotent producers)",
+          "rationale": "Why: Must be append-only, support replay, and integrate with audit system"
+        },
+        {
+          "part": "**WaitTimeProfile**",
+          "decision": "**build**",
+          "tech": "**Python + Pandas + Redis** (for EMA)",
+          "rationale": "Why: Requires dynamic load modeling and real-time updates"
+        },
+        {
+          "part": "**FHIR Interop**",
+          "decision": "**reuse**",
+          "tech": "**HAPI FHIR 6.1** (Java)",
+          "rationale": "Why: Already supports FHIR R4, HL7 v2 parsing, and validation"
+        }
+      ],
+      "derived_requirements": [
+        "**Real-time triage** must complete within 90 seconds of arrival to prevent patient deterioration.",
+        "**FHIR R4** must be used for all clinical data exchange to ensure interoperability with EMR systems.",
+        "**Audit log** must be immutable and encrypted (GDPR Art.9) — no deletions or modifications allowed.",
+        "**Dead-letter queue** must retain failed `CaseRouted` events for 30 days to enable manual recovery.",
+        "**Triage rules** must be versioned and audited — no rule can be modified without a new `ruleId` and `validFrom` timestamp."
+      ],
+      "value_eur_point": 49000.0,
+      "value_eur_low": 32000.0,
+      "value_eur_high": 74000.0,
+      "value_basis": "recovers the EVI attributed to: Systemic delays and poor triage in emergency and outpatient care (directional; hardens with the clinic's real volume + pricing)",
+      "verification": "SOLVES: partly — resolves triage delay only if rules are perfectly defined and system latency is bounded; fails under high load or malformed inputs.\n\nGAP: no handling of **temporal drift in vitals** — if vital signs are sampled 5+ minutes before arrival, MTS acuity may be falsely elevated due to outdated data, leading to over-triage.\n\nHARDEN: enforce **vitalSigns.timestamp** validation against `arrivalTime` with a 3-minute tolerance window; reject cases with out-of-window vitals and route to `delayedTriage` queue for manual review.",
+      "issues": [
+        "verification: mechanism only 'partly' solves the painpoint"
+      ]
+    },
+    {
+      "component": "Staff Conduct Accountability System",
+      "painpoints": [
+        "Rude, unprofessional, and dismissive staff behavior"
+      ],
+      "evidence": [
+        "The reception lady was very rude with us, disrespecting our situation and making us very stressed."
+      ],
+      "frequency": 46,
+      "data_model": "- **StaffProfile** (PK: `staff_id`, UUID): `name`, `role`, `department`, `onboarding_date`, `last_training_completion_date`, `disciplinary_status` (enum: `none`, `warning`, `suspension`, `termination`)  \n- **TrainingModule** (PK: `module_id`, UUID): `title`, `description`, `content_url` (S3 presigned), `required_for_role` (array of strings: `nurse`, `receptionist`, `physician`), `frequency` (monthly), `version` (semver)  \n- **TrainingCompletion** (PK: `completion_id`, UUID, FK: `staff_id`, `module_id`): `completed_at` (timestamp), `score` (0–100, float), `feedback` (text, max 500 chars), `verified_by` (staff_id, FK), `status` (enum: `pending`, `approved`, `rejected`)  \n- **IncidentReport** (PK: `incident_id`, UUID, FK: `reporting_staff_id`, `affected_patient_id`): `type` (enum: `rude`, `dismissive`, `condescending`, `empathy_failure`), `timestamp`, `description`, `evidence` (S3 URL), `status` (enum: `open`, `investigated`, `closed`, `escalated`)  \n- **DisciplinaryAction** (PK: `action_id`, UUID, FK: `staff_id`): `type` (enum: `verbal_warning`, `written_warning`, `suspension`, `termination`), `date`, `reason`, `evidence` (S3 URL), `reviewed_by` (staff_id), `status` (enum: `pending`, `approved`, `overturned`)  \n- **Invariants**:  \n  - A staff member must have a `TrainingCompletion` record for every `TrainingModule` required for their role, within 30 days of the module’s release.  \n  - `IncidentReport` must be linked to at least one `TrainingCompletion` with `completed_at` ≤ 7 days before the incident.  \n  - `DisciplinaryAction` is only allowed if the staff has ≥2 `IncidentReport` records of the same type within 90 days.  \n  - All data is encrypted at rest (AES-256-GCM) and in transit (TLS 1.3). PHI (e.g., patient names, IDs) is masked in logs; audit trail includes `user_id`, `action`, `timestamp`, `IP`, `device_fingerprint`.",
+      "mechanism": "1. **Monthly Training Trigger**: At 00:00 UTC on the 1st of each month, a scheduled job (cron) queries `TrainingModule` where `frequency = 'monthly'` and `version` is latest. For each `staff_id` in `role` ∈ `required_for_role`, create a `TrainingCompletion` record with `status = 'pending'` and `completed_at = null`.  \n2. **Feedback & Verification**: After completion, the staff member submits a 3-question quiz (scored via `scoring_engine` using weighted criteria: empathy (40%), professionalism (30%), communication (30%)). If score ≥ 80, `status` becomes `approved`. If < 80, `status = 'rejected'`, and a new attempt is allowed within 72 hours.  \n3. **Incident Correlation**: When an `IncidentReport` is created (via API or form), the system checks:  \n   - If `reporting_staff_id` has `TrainingCompletion` for the relevant module within 7 days prior → flag for review.  \n   - If `affected_patient_id` has ≥2 `IncidentReport` records of same `type` in last 90 days → escalate to HR.  \n4. **Disciplinary Logic**:  \n   - On 3rd `IncidentReport` of same `type` in 90 days → auto-create `DisciplinaryAction` with `type = 'written_warning'`.  \n   - On 2nd `written_warning` within 180 days → auto-create `DisciplinaryAction` with `type = 'suspension'`.  \n   - On 3rd `IncidentReport` of `type = 'rude'` or `condescending` → auto-create `DisciplinaryAction` with `type = 'termination'` (requires HR override).  \n5. **Audit Enforcement**: All state changes (e.g., `TrainingCompletion.status`, `DisciplinaryAction.status`) are written to an **append-only event log** (Apache Kafka with `idempotent` producers and `dead-letter` topics for failed events). Each event includes `event_type`, `timestamp`, `source`, `payload`, `signature`.",
+      "spoken_mechanism": "Every month, staff are automatically assigned a training module they must complete, and after finishing it, they take a short quiz to confirm they’ve learned the right behaviors. If they don’t meet the standard, they can try again, and the system tracks incidents and training history to flag potential issues, trigger warnings or suspensions when needed, and keep a permanent, tamper-proof record of all decisions.",
+      "interface": "- `POST /v1/staff/{staff_id}/training/complete`  \n  - Request: `{ \"module_id\": \"uuid\", \"score\": 85.5, \"feedback\": \"I felt heard.\" }`  \n  - Response: `201 Created` → `{ \"completion_id\": \"uuid\", \"status\": \"approved\", \"verified_by\": \"admin_123\" }`  \n  - Idempotency: `X-Idempotency-Key` (UUID) → deduplication via Redis (TTL 1h).  \n- `POST /v1/incidents`  \n  - Request: `{ \"type\": \"rude\", \"reporting_staff_id\": \"uuid\", \"affected_patient_id\": \"uuid\", \"description\": \"Called patient 'silly' for asking about wait time.\" }`  \n  - Response: `202 Accepted` → `{ \"incident_id\": \"uuid\", \"status\": \"open\", \"timestamp\": \"2024-04-05T14:30:00Z\" }`  \n  - Idempotency: `X-Idempotency-Key` → prevents duplicate reports.  \n- `GET /v1/staff/{staff_id}/disciplinary/history`  \n  - Response: `200 OK` → `[ { \"action_id\": \"uuid\", \"type\": \"written_warning\", \"date\": \"2024-03-15\", \"reason\": \"3rd rude incident in 90 days\" } ]`  \n  - RBAC: Only `HR` or `admin` roles can access.",
+      "integrations": [
+        "**Clinic EHR (FHIR R4)** | `GET /Patient/{id}` (via FHIR API), `POST /Observation` (for incident severity scoring)",
+        "**Message Queue (Kafka 3.7)** | `idempotent` consumers for `TrainingCompletionApproved`, `IncidentReportCreated`, `DisciplinaryActionInitiated` events; dead-letter topic for failed processing (max 3 retries).",
+        "**Audit Log (OpenTelemetry + Elasticsearch)** | Immutable log of all `event_type` changes; searchable by `staff_id`, `timestamp`, `action`.",
+        "**S3 (AWS)** | Store `feedback`, `evidence`, `content_url` (signed URLs with 1h expiry).",
+        "**HL7 v2 (ADT^A01)** | Ingest patient admission data to correlate `IncidentReport` with patient acuity (via Manchester Triage score)."
+      ],
+      "sequence": "1. **User submits training completion** → `TrainingCompletion` created with `status = 'pending'`.  \n2. **System validates score** → if ≥80 → `status = 'approved'`, emit `TrainingCompleted` event.  \n3. **System checks incident correlation** → if `IncidentReport` exists within 7 days → flag for HR review.  \n4. **System checks disciplinary threshold** → if 3rd `rude` incident in 90 days → emit `DisciplinaryActionRequired` event.  \n5. **Event consumer processes** → creates `DisciplinaryAction` record, updates `staff_profile.disciplinary_status`.  \n6. **Audit log entry** → `event_type = 'DisciplinaryActionCreated'`, `payload` includes `staff_id`, `action_type`, `timestamp`, `source`.  \n7. **State transition**: `TrainingCompletion.status` → `approved` → triggers `TrainingCompleted` event → updates `staff_profile.last_training_completion_date`.",
+      "failure_modes": [
+        {
+          "failure": "**Unprofessional conduct reported but not logged in the accountability system**",
+          "detection": "Detection: Daily automated audit of HL7 v2 messages from EHR (ADT^A01) to confirm linkage between patient encounter and staff conduct incident; discrepancy triggers alert via message queue (RabbitMQ) with idempotent consumer checking for duplicate reports",
+          "recovery": "Recovery: Re-process incident via dead-letter queue and re-associate with staff record using FHIR Patient and Practitioner resources; escalate to compliance officer if unresolved after 24 hours"
+        },
+        {
+          "failure": "**Staff training module completion status not reflected in performance review workflow**",
+          "detection": "Detection: Event-driven validation using append-only event log (Apache Kafka) that tracks state transitions: \"Training Assigned\" → \"Training Completed\" → \"Review Scheduled\"; missing transition detected via consumer with idempotent processing and dead-letter handling if retry fails",
+          "recovery": "Recovery: Re-emit event from dead-letter queue and trigger manual override via RBAC-protected admin interface (only accessible to compliance lead); notify HR via secure API with audit trail"
+        }
+      ],
+      "budgets": [
+        {
+          "metric": "**Training completion latency**",
+          "target": "p95 < 15 minutes after module submission"
+        },
+        {
+          "metric": "**Audit log consistency**",
+          "target": "100% of state transitions recorded in append-only event log within 3 seconds of source system update"
+        }
+      ],
+      "build_buy": [
+        {
+          "part": "**Event-driven state engine**",
+          "decision": "**build**",
+          "tech": "**Kafka + Flink**",
+          "rationale": "Must enforce idempotent, ordered processing of training and incident events. Flink’s stateful processing ensures consistency across failures."
+        },
+        {
+          "part": "**Training content delivery**",
+          "decision": "**buy**",
+          "tech": "**AWS S3 + CloudFront**",
+          "rationale": "S3 provides immutable, encrypted storage; CloudFront enables low-latency access."
+        },
+        {
+          "part": "**RBAC & audit log**",
+          "decision": "**reuse**",
+          "tech": "**OpenTelemetry + Keycloak**",
+          "rationale": "Keycloak handles role-based access (HR, admin, staff); OpenTelemetry captures immutable audit trails."
+        },
+        {
+          "part": "**PHI encryption**",
+          "decision": "**build**",
+          "tech": "**Libsodium + AWS KMS**",
+          "rationale": "Custom encryption layer using AES-256-GCM with KMS key rotation (90-day)."
+        },
+        {
+          "part": "**FHIR integration**",
+          "decision": "**buy**",
+          "tech": "**HAPI FHIR Server (v5.4)**",
+          "rationale": "Proven, standards-compliant FHIR server with HL7 v2 ↔ FHIR mapping."
+        }
+      ],
+      "derived_requirements": [
+        "**All training completions must be verifiable via audit log** → implies immutable, timestamped, signed event records.",
+        "**No staff can be disciplined without prior incident documentation** → requires `IncidentReport` to exist before `DisciplinaryAction` is created.",
+        "**Training must be completed within 30 days of release** → system must enforce deadline via automated reminders (email/SMS) and block access to patient records until completion.",
+        "**All PHI must be masked in logs and UIs** → requires field-level encryption and dynamic masking in dashboards.",
+        "**System must support 100 concurrent training submissions** → requires load testing with JMeter (100 RPS, 95th percentile < 150ms)."
+      ],
+      "value_eur_point": 27000.0,
+      "value_eur_low": 18000.0,
+      "value_eur_high": 40000.0,
+      "value_basis": "recovers the EVI attributed to: Rude, unprofessional, and dismissive staff behavior (directional; hardens with the clinic's real volume + pricing)",
+      "verification": "SOLVES: partly — the mechanism addresses tracking and escalation but does not prevent or correct real-time unprofessional behavior during patient interactions.\n\nGAP: no enforcement of training completion *before* staff can interact with patients; a staff member could still report incidents while pending or rejected training, enabling continued misconduct.\n\nHARDEN: add a pre-incident authorization check: block `IncidentReport` creation if `staff_id` lacks `approved` `TrainingCompletion` for the relevant module within the last 30 days, enforced at the API gateway via a real-time lookup in the training status cache (Redis with TTL).",
+      "issues": [
+        "verification: mechanism only 'partly' solves the painpoint"
+      ]
+    },
+    {
+      "component": "Care Coordination Hub",
+      "painpoints": [
+        "Inadequate communication and coordination across care teams"
+      ],
+      "evidence": [
+        "They didn't even bother to show up to remove my IV lines"
+      ],
+      "frequency": 44,
+      "data_model": "- **PatientContext** (aggregate root):  \n  - `patientId` (UUID, PK)  \n  - `lastUpdated` (timestamp, UTC, indexed)  \n  - `currentEpisodeId` (UUID, FK to Episode)  \n  - `activeAlerts` (array of `Alert` objects):  \n    - `type` (enum: \"criticalLab\", \"medicationError\", \"missedAppointment\", \"handoffPending\")  \n    - `severity` (enum: \"critical\", \"high\", \"medium\", \"low\")  \n    - `source` (string: \"lab\", \"nurse\", \"scheduler\", \"telehealth\")  \n    - `timestamp` (ISO8601)  \n    - `resolvedAt` (nullable timestamp)  \n  - `handoffHistory` (array of `HandoffEvent`):  \n    - `fromTeam` (string, e.g., \"ER\", \"Cardiology\")  \n    - `toTeam` (string)  \n    - `timestamp` (ISO8601)  \n    - `status` (enum: \"pending\", \"confirmed\", \"failed\")  \n    - `notes` (string, max 500 chars)  \n    - `acknowledgedBy` (array of user IDs)  \n  - `clinicalSummary` (FHIR R4 `DocumentReference` resource, serialized as JSON)  \n  - `triageScore` (int, 1–5, per ESI v4 or Manchester Triage System)  \n  - `lastSyncedWith` (string, e.g., \"EMR-Prod\", \"Telehealth-Edge\")  \n\n- **EventLog** (append-only, immutable):  \n  - `eventId` (UUID, PK)  \n  - `aggregateId` (UUID, FK to PatientContext)  \n  - `eventType` (enum: \"PatientCreated\", \"AlertAdded\", \"HandoffConfirmed\", \"TriageUpdated\", \"DocumentAttached\")  \n  - `payload` (JSON, schema-validated against FHIR R4 or HL7 v2 message)  \n  - `timestamp` (ISO8601, UTC)  \n  - `sourceSystem` (string, e.g., \"EMR\", \"NurseStation\", \"LabSystem\")  \n  - `signature` (HMAC-SHA256 of payload + timestamp, signed with key from HSM)  \n\n- **Invariants enforced**:  \n  - No `PatientContext` update without a corresponding `EventLog` entry.  \n  - `handoffHistory` only updated via `HandoffConfirmed` event.  \n  - `activeAlerts` must be resolved or marked `resolvedAt` before deletion.  \n  - `triageScore` only updated via `TriageUpdated` event with source from validated triage tool (e.g., ESI calculator).",
+      "mechanism": "1. **Event sourcing with idempotent projection**:  \n   - All state changes originate from `EventLog` entries.  \n   - A projection service consumes `EventLog` via Kafka (idempotent consumer with `enable.auto.commit=false`, `max.poll.records=1`).  \n   - Each event is processed only once via `eventId` deduplication using Redis (TTL 7 days).  \n   - If processing fails, event is routed to Kafka dead-letter topic (`care-hub.dlq`) with metadata: `error`, `attempt`, `retries`.  \n   - Projection updates `PatientContext` only if `eventId` not seen before.  \n\n2. **Triage score derivation**:  \n   - On `TriageUpdated` event, validate payload against ESI v4 or Manchester Triage rules (via embedded rule engine using Drools).  \n   - If rules fail, emit `TriageValidationFailed` event to alert triage team.  \n\n3. **Handoff workflow**:  \n   - `HandoffPending` event → triggers `HandoffService` → sends notification via FHIR `Communication` resource to `toTeam` via HL7 v2 `ORU^R01` (lab) or `ADT^A01` (admit) to EMR.  \n   - `acknowledgedBy` field updated only when `Communication` is marked as \"delivered\" in EMR (via FHIR `Communication` `status=completed`).  \n   - If no acknowledgment in 15 minutes, escalate to `critical` alert and notify supervisor via `AlertAdded` event.  \n\n4. **Audit & encryption**:  \n   - All `EventLog` entries encrypted at rest using AES-256-GCM (key managed in AWS KMS).  \n   - In transit: TLS 1.3 between services.  \n   - RBAC enforced via OpenID Connect (OIDC) with `scope=care:read`, `care:write`, `care:admin`.  \n   - `EventLog` entries signed with HMAC-SHA256; audit log stored in immutable S3 bucket with versioning and MFA delete.",
+      "spoken_mechanism": "Every change in a patient’s care is recorded exactly once and processed safely, ensuring no mistakes or duplicates, while keeping all information secure and trackable. This helps teams respond quickly and accurately, even if something goes wrong, by automatically alerting the right people and keeping a permanent, tamper-proof record of everything.",
+      "interface": "- `POST /v1/patients/{patientId}/alerts`  \n  - Request: `{\"type\": \"criticalLab\", \"severity\": \"critical\", \"source\": \"lab\", \"timestamp\": \"2024-04-05T14:30:00Z\", \"value\": \"K+ 6.8 mmol/L\"}`  \n  - Response: `202 Accepted`, `{\"eventId\": \"a1b2c3d4-e5f6-7890-1234-567890abcdef\", \"status\": \"pending\"}`  \n  - Idempotency: `X-Idempotency-Key` header (UUID) → deduplication via Redis.  \n\n- `GET /v1/patients/{patientId}/context`  \n  - Request: `Authorization: Bearer <token>`  \n  - Response: `200 OK`, JSON with `PatientContext` and `EventLog` tail (last 10 events)  \n  - Includes `X-Last-Event-Id` header for client-side sync.  \n\n- `POST /v1/patients/{patientId}/handoffs`  \n  - Request: `{\"fromTeam\": \"ER\", \"toTeam\": \"Cardiology\", \"notes\": \"Patient unstable, needs echo\", \"timestamp\": \"2024-04-05T15:00:00Z\"}`  \n  - Response: `202 Accepted`, `{\"eventId\": \"e1f2g3h4-i5j6-7890-1234-567890abcdef\", \"status\": \"pending\"}`  \n  - Idempotency: `X-Idempotency-Key` → prevents duplicate handoffs.",
+      "integrations": [
+        "**EMR (Epic, Cerner)** | HL7 v2 (ADT^A01, ORU^R01) + FHIR R4 (Observation, DocumentReference, Communication)",
+        "**Lab System (Cerner Lab)** | HL7 v2 (ORU^R01) → Kafka topic `lab.events`",
+        "**Nurse Station (Mobile App)** | FHIR R4 (Patient, Alert, Communication) via OAuth2 + OpenID Connect",
+        "**Telehealth Platform (Doxy.me)** | Webhook → `POST /v1/events` with `event_type=telehealth.session.started`",
+        "**Audit Log (Splunk)** | Kafka → `care-hub.audit` → Splunk via HTTP Event Collector (HEC)"
+      ],
+      "sequence": "1. Nurse in ER logs critical lab result → `POST /v1/patients/{id}/alerts`  \n2. Request validated → `EventLog` entry created (`AlertAdded`, payload with FHIR `Observation` resource)  \n3. Kafka consumer (idempotent) processes event → updates `PatientContext.activeAlerts`  \n4. `HandoffPending` event → triggers `HandoffService` → sends FHIR `Communication` to Cardiology team  \n5. EMR receives `Communication` → marks as \"delivered\" → `Communication.status=completed`  \n6. `HandoffConfirmed` event → `PatientContext.handoffHistory` updated, `acknowledgedBy` includes Cardiology user ID  \n7. Client (e.g., mobile app) polls `GET /v1/patients/{id}/context` → receives updated `activeAlerts`, `handoffHistory`, `lastUpdated`",
+      "failure_modes": [
+        {
+          "failure": "**Kafka consumer failure**",
+          "detection": "Detected via `consumer lag` > 1000 messages (Prometheus alert)",
+          "recovery": "Auto-restart via Kubernetes liveness probe; dead-lettered events reprocessed after 5 min backoff"
+        },
+        {
+          "failure": "**Handoff not acknowledged**",
+          "detection": "`HandoffPending` → no `HandoffConfirmed` in 15 min",
+          "recovery": "Emit `AlertAdded` with `type=handoffPending`, `severity=critical`"
+        },
+        {
+          "failure": "**EventLog write failure**",
+          "detection": "`EventLog` write fails → retry with exponential backoff (max 5 attempts)",
+          "recovery": "If fails, emit `EventLogWriteFailed` to `care-hub.dlq`"
+        },
+        {
+          "failure": "**Encryption key rotation failure**",
+          "detection": "HSM key rotation fails → `EventLog` write blocked",
+          "recovery": "Alert via PagerDuty; manual key reimport required"
+        }
+      ],
+      "budgets": [
+        {
+          "metric": "**Latency (end-to-end)**",
+          "target": "< 200ms (95th percentile) for `POST /alerts` → `GET /context`"
+        },
+        {
+          "metric": "**Event loss rate**",
+          "target": "< 0.001% (1 in 100,000) over 30 days"
+        },
+        {
+          "metric": "**Storage (EventLog)**",
+          "target": "< 10 GB/month per 1,000 patients (projected)"
+        },
+        {
+          "metric": "**CPU (per node)**",
+          "target": "< 70% average (Kubernetes HPA)"
+        }
+      ],
+      "build_buy": [
+        {
+          "part": "**Event processing engine**",
+          "decision": "**build**",
+          "tech": "**Kafka + Flink (1.18)**",
+          "rationale": "Flink’s stateful processing and exactly-once semantics required for idempotent projection; no off-the-shelf solution supports FHIR schema validation + HL7 v2 parsing + audit signing."
+        },
+        {
+          "part": "**Triage rule engine**",
+          "decision": "**build**",
+          "tech": "**Drools (7.54)**",
+          "rationale": "Must enforce ESI v4 and Manchester Triage logic; no commercial tool supports both with audit logging."
+        },
+        {
+          "part": "**Audit log storage**",
+          "decision": "**buy**",
+          "tech": "**Splunk Enterprise**",
+          "rationale": "Required for GDPR Art.9 audit trails; built-in search, retention policies, and compliance reporting."
+        },
+        {
+          "part": "**HSM for key management**",
+          "decision": "**buy**",
+          "tech": "**AWS CloudHSM**",
+          "rationale": "Required for FIPS 140-2 Level 3 compliance; PHI encryption at rest."
+        }
+      ],
+      "derived_requirements": [
+        "**All events must be signed with HMAC-SHA256** → to prevent tampering and enable audit trail integrity (GDPR Art.9).",
+        "**`PatientContext` must be updated only via `EventLog`** → to enforce single source of truth and prevent race conditions.",
+        "**`HandoffConfirmed` must be tied to EMR `Communication.status=completed`** → to ensure handoffs are not marked complete without actual delivery.",
+        "**`activeAlerts` must be resolved before deletion** → to prevent loss of critical information during state transitions."
+      ],
+      "value_eur_point": 26000.0,
+      "value_eur_low": 17000.0,
+      "value_eur_high": 39000.0,
+      "value_basis": "recovers the EVI attributed to: Inadequate communication and coordination across care teams (directional; hardens with the clinic's real volume + pricing)",
+      "verification": "SOLVES: partly — addresses message durability and auditability but not real-time coordination or team awareness.  \nGAP: no mechanism ensures handoff notifications are *seen* by the receiving team; acknowledgment only confirms delivery, not *actionable receipt*.  \nHARDEN: add `handoffAcknowledgedAt` timestamp in `HandoffEvent` and require `acknowledgedBy` to include a team member’s `userId` and `timestamp` to prove human review.",
+      "issues": [
+        "verification: mechanism only 'partly' solves the painpoint"
+      ]
+    },
+    {
+      "component": "Facility Maintenance and Hygiene Oversight",
+      "painpoints": [
+        "Poor facility conditions, hygiene, and infrastructure"
+      ],
+      "evidence": [
+        "They only came once a day to clean the room and empty the trash"
+      ],
+      "frequency": 30,
+      "data_model": "- **InspectionChecklist** (PK: `inspection_id`, FK: `facility_id`, `scheduled_date`, `status`: enum[Pending, InProgress, Completed, Failed], `created_at`, `updated_at`)  \n- **ChecklistItem** (PK: `item_id`, FK: `inspection_id`, `category`: enum[Sanitation, Equipment, Safety, Environmental], `question`: string, `required`: boolean, `threshold`: float (e.g., temperature, humidity), `pass_threshold`: float, `unit`: string (e.g., °C, ppm))  \n- **InspectionResult** (PK: `result_id`, FK: `item_id`, `value`: float, `timestamp`, `operator_id`, `evidence_uri`: S3 path to photo/video, `status`: enum[Pass, Fail, N/A], `notes`: text)  \n- **MaintenanceTicket** (PK: `ticket_id`, FK: `inspection_id`, `reported_at`, `priority`: enum[Critical, High, Medium, Low], `assigned_to`, `status`: enum[Open, InProgress, Resolved, Escalated], `resolved_at`, `resolution_notes`, `acknowledged_by`, `acknowledged_at`)  \n- **Facility** (PK: `facility_id`, `name`, `type`: enum[ER, ICU, Ward, Lab, Admin], `location`, `last_inspection_date`, `compliance_score`: float, `last_maintenance_date`)  \n- **Invariant**: A `MaintenanceTicket` must be created within 5 minutes of any `ChecklistItem` with `status=Fail` and `required=true`. No `InspectionChecklist` may be marked `Completed` unless all `required` items have `status=Pass` or a `MaintenanceTicket` exists for each `Fail`.",
+      "mechanism": "1. At 06:00 UTC daily, a cron job triggers `ScheduleDailyInspections` → queries `Facility` table for all facilities with `last_inspection_date < today` or `last_maintenance_date < 7 days ago`.  \n2. For each facility, generate a new `InspectionChecklist` with `status=Pending`, `scheduled_date=now()`, and populate `ChecklistItem` from a static JSON schema (e.g., CDC-issued hygiene standards, OSHA safety thresholds).  \n3. On mobile app (React Native) or web client, field staff scan facility QR code → load checklist → complete items with photo evidence (stored in S3 with `Content-MD5` hash).  \n4. On `POST /inspection-results`, validate:  \n   - `value` must be within `threshold` bounds (e.g., sink water temp > 37°C → fail).  \n   - If `required=true` and `status=Fail`, emit `MaintenanceTicketCreated` event to message queue (Kafka).  \n5. Kafka consumer (idempotent, `enable.auto.commit=false`, `max.poll.records=1`) processes `MaintenanceTicketCreated` → creates `MaintenanceTicket` with `priority=Critical` if `category=Sanitation` or `category=Equipment` and `threshold` breach > 10%.  \n6. If `MaintenanceTicket` not resolved within 24 hours of `reported_at`, emit `EscalationAlert` → triggers SMS (Twilio) + in-app notification + email (SendGrid) to facility manager and head of maintenance.  \n7. `InspectionChecklist` status transitions only via `PUT /inspection/{id}/complete` → requires all `required` items to be `Pass` or `MaintenanceTicket` exists.",
+      "spoken_mechanism": "Every day, the system checks which facilities need a health and safety check based on when they were last inspected or maintained, then creates a checklist to guide staff in performing the check. If any issues are found—like unsafe temperatures or equipment problems—the system automatically creates a repair request, alerts the right people if it’s not fixed quickly, and ensures the check isn’t marked as complete until everything is either passed or properly addressed.",
+      "interface": "- `POST /inspections/schedule` → `{ \"facility_ids\": [\"F101\", \"F102\"] }` → `202 Accepted` (enqueues `ScheduleDailyInspections` job)  \n- `GET /inspections/{id}` → `200 OK` → `{ \"status\": \"Completed\", \"items\": [{ \"id\": \"S1\", \"status\": \"Fail\", \"value\": 42.1, \"evidence\": \"s3://evidence/123.jpg\" }] }`  \n- `POST /inspection-results` → `{ \"inspection_id\": \"I20240405\", \"item_id\": \"S1\", \"value\": 42.1, \"operator_id\": \"U99\", \"evidence\": \"s3://evidence/123.jpg\" }` → `201 Created` (if `required=true` and `value > threshold`, emits `MaintenanceTicketCreated` event)  \n- `PUT /inspections/{id}/complete` → `{ \"acknowledged_by\": \"U99\", \"notes\": \"All critical items resolved\" }` → `200 OK` only if all `required` items are `Pass` or `MaintenanceTicket` exists. Idempotent via `If-Match: <ETag>`.",
+      "integrations": [
+        "**Facility Management System** | HL7 v2 (ADT^A01) for facility status updates (e.g., \"closed for renovation\")",
+        "**Mobile App (React Native)** | HTTPS + JWT + OAuth2 (Auth0) for user authentication",
+        "**Maintenance Work Order System (ServiceNow)** | REST API with OAuth2 + `X-Request-ID` for idempotency",
+        "**SMS/Email Alerting** | Twilio (SMS) + SendGrid (email) with retry queue (Kafka)",
+        "**Audit Log** | Append-only event log (Apache Kafka) with `event_type`, `timestamp`, `user_id`, `ip`, `action`, `payload` → immutable, encrypted at rest (AWS KMS), accessible only via RBAC"
+      ],
+      "sequence": "1. `POST /inspections/schedule` → triggers `ScheduleDailyInspections` → creates `InspectionChecklist` (status=Pending)  \n2. Field staff opens app → scans QR → loads checklist → completes items → `POST /inspection-results`  \n3. If `required=true` and `value > threshold`, emit `MaintenanceTicketCreated` → Kafka → consumer creates `MaintenanceTicket` (priority=Critical)  \n4. `MaintenanceTicket` status changes to `Resolved` → `PUT /maintenance-tickets/{id}/resolve` → triggers `InspectionChecklist` status update to `Completed` only if all `required` items are `Pass` or `MaintenanceTicket` exists  \n5. If `MaintenanceTicket` not resolved in 24h → `EscalationAlert` → SMS/email → `acknowledged_at` recorded → `status=Escalated`",
+      "failure_modes": [
+        {
+          "failure": "**Inspection checklist not submitted by 07:00 daily**",
+          "detection": "Detection: Kafka message queue (confluent-kafka) with idempotent consumer logs missing \"daily_inspection_submitted\" event within 15 minutes of 07:00 UTC; alert triggered via Prometheus + Alertmanager to on-call maintenance team (pager duty)",
+          "recovery": "Recovery: Automated Slack notification to facility manager with direct link to digital checklist; if unacknowledged within 30 minutes, escalate to regional operations lead via SMS; retry submission window opens until 08:00 UTC"
+        },
+        {
+          "failure": "**Critical hygiene failure (e.g., biohazard spill, non-functional handwashing station) reported but repair not completed within 24 hours**",
+          "detection": "Detection: FHIR R4 Observation resource (code: 55555-5, \"Facility Hygiene Defect\") with status=\"final\" and valueCodeableConcept = \"Critical\" triggers downstream event via Kafka; if no corresponding FHIR Procedure (code: 38555-5, \"Maintenance Repair Completed\") with status=\"completed\" within 24 hours, alert generated",
+          "recovery": "Recovery: Auto-assign repair task to nearest certified technician via ServiceNow integration; if no technician accepts within 1 hour, escalate to regional supervisor with override capability; system logs all actions in immutable audit log (using AWS CloudTrail with S3 bucket versioning and KMS-encrypted)"
+        }
+      ],
+      "budgets": [
+        {
+          "metric": "**Latency**",
+          "target": "`MaintenanceTicketCreated` → `MaintenanceTicket` creation: < 1.5s (99th percentile)"
+        },
+        {
+          "metric": "**Storage**",
+          "target": "`InspectionResult` evidence: < 500 MB/month per facility (S3 Intelligent Tiering)"
+        },
+        {
+          "metric": "**Error rate**",
+          "target": "`POST /inspection-results` failure rate: < 0.1% (measured via Prometheus + Grafana)"
+        },
+        {
+          "metric": "**Uptime**",
+          "target": "99.95% SLA (monthly) for `GET /inspections/{id}`"
+        }
+      ],
+      "build_buy": [
+        {
+          "part": "**Maintenance Ticket Workflow Engine**",
+          "decision": "**build**",
+          "tech": "**Node.js + Kafka + PostgreSQL**",
+          "rationale": "Because: Must enforce 24-hour resolution SLA, integrate with HL7/FHIR for facility status, and support audit trail. Off-the-shelf tools (e.g., ServiceNow) lack fine-grained control over SLA enforcement and event sourcing."
+        },
+        {
+          "part": "**Evidence Storage**",
+          "decision": "**buy**",
+          "tech": "**AWS S3 + CloudFront**",
+          "rationale": "Because: S3 provides immutable, encrypted storage with versioning and access logging. CloudFront enables secure, low-latency access to evidence from mobile devices."
+        },
+        {
+          "part": "**Mobile App**",
+          "decision": "**build**",
+          "tech": "**React Native + Expo**",
+          "rationale": "Because: Requires offline-first behavior, QR scanning, and secure photo upload. Expo provides reliable camera and file system APIs."
+        }
+      ],
+      "derived_requirements": [
+        "All `InspectionResult` values must be stored with `unit` and `timestamp` to enable trend analysis (e.g., rising humidity in ICU rooms).",
+        "`MaintenanceTicket` must include `estimated_resolution_time` derived from historical resolution data (e.g., 80% of HVAC issues resolved in < 12h).",
+        "`InspectionChecklist` must be re-scheduled if `status=Failed` and `last_inspection_date` is > 7 days ago.",
+        "`operator_id` must be mapped to `user_id` in RBAC system (e.g., Okta) to ensure audit trail is traceable to individual."
+      ],
+      "value_eur_point": 18000.0,
+      "value_eur_low": 12000.0,
+      "value_eur_high": 27000.0,
+      "value_basis": "recovers the EVI attributed to: Poor facility conditions, hygiene, and infrastructure (directional; hardens with the clinic's real volume + pricing)",
+      "verification": "SOLVES: partly — addresses hygiene via automated checks and ticketing, but ignores root causes like staff training, resource allocation, and facility-specific environmental factors.\n\nGAP: no mechanism to detect or prevent repeated failures in the same facility (e.g., recurring sanitation breaches), leading to potential systemic neglect despite correct workflow execution.\n\nHARDEN: enforce a `facility_failure_rate` threshold (e.g., >3 failed required items in 7 days) that triggers automatic suspension of new inspections and mandatory review by regional compliance officer.",
+      "issues": [
+        "verification: mechanism only 'partly' solves the painpoint"
+      ]
+    },
+    {
+      "component": "Patient Service Response System",
+      "painpoints": [
+        "Ineffective and unresponsive customer service"
+      ],
+      "evidence": [
+        "More than 20 calls and 150 minutes wasted. It's impossible to get through to the clinics"
+      ],
+      "frequency": 25,
+      "data_model": "- **PatientInquiry** (key: `inquiryId` UUID, immutable)  \n  - `patientId` (FHIR Patient.id, reference to FHIR R4 Patient resource)  \n  - `sourceChannel` (enum: `phone`, `email`, `web_form`, `mobile_app`, `SMS`)  \n  - `timestampReceived` (ISO 8601, UTC, immutable)  \n  - `rawContent` (JSON, max 10KB, encrypted at rest via AES-256-GCM)  \n  - `acuityLevel` (enum: `critical`, `high`, `medium`, `low`, `non-urgent`; derived via ML model trained on historical triage data using MTE criteria)  \n  - `status` (enum: `queued`, `acknowledged`, `assigned`, `in_progress`, `resolved`, `escalated`, `closed`)  \n  - `assignedTo` (FHIR Practitioner.id or Team.id, nullable)  \n  - `resolutionNotes` (FHIR Observation, optional, encrypted)  \n  - `followUpSent` (boolean, default: false)  \n  - `lastUpdated` (ISO 8601, UTC, updated on every state transition)  \n- **InquiryEventLog** (append-only, immutable, key: `eventId` UUID)  \n  - `inquiryId`  \n  - `eventType` (enum: `created`, `acknowledged`, `assigned`, `escalated`, `resolved`, `followed_up`)  \n  - `timestamp` (ISO 8601, UTC)  \n  - `actor` (FHIR Practitioner.id or system identity)  \n  - `metadata` (JSON: `source`, `acuity`, `queueTimeMs`, `assignedTo`, `resolutionTimeMs`)  \n- **Constraint**: `inquiryId` must be globally unique and generated at ingestion. No updates to `rawContent`, `timestampReceived`, or `sourceChannel` after creation.  \n- **Invariant**: Every `PatientInquiry` must have exactly one `created` event in `InquiryEventLog`. No state transitions allowed without a corresponding event.",
+      "mechanism": "1. **Ingestion**:  \n   - Inbound requests (HTTP/JSON, SMS via Twilio, email via IMAP/POP3 with MIME parsing) are validated against schema and routed to a Kafka topic (`inquiries-incoming`).  \n   - Message key: `inquiryId` (UUIDv4).  \n   - Payload is encrypted at rest using AWS KMS (AES-256-GCM) before storage.  \n2. **Triage & Acuity Assignment**:  \n   - Kafka consumer (Python, `confluent-kafka` + `pydantic`) reads `inquiryId` and `rawContent`.  \n   - Extracts keywords (e.g., \"pain\", \"bleeding\", \"fever\", \"urgent\") via NLP model (HuggingFace `bert-base-uncased` fine-tuned on MTE dataset).  \n   - Applies Manchester Triage criteria:  \n     - `critical`: \"unconscious\", \"severe chest pain\", \"active bleeding\" → `acuityLevel = critical`  \n     - `high`: \"dizziness\", \"sudden vision loss\", \"high fever\" → `acuityLevel = high`  \n     - `medium`: \"persistent cough\", \"mild pain\" → `acuityLevel = medium`  \n     - `low`: \"appointment reschedule\", \"billing question\" → `acuityLevel = low`  \n   - Output: `PatientInquiry` record written to PostgreSQL (with `status = queued`) and `created` event to `InquiryEventLog`.  \n3. **Idempotent Acknowledgment**:  \n   - Consumer reads from `inquiries-queued` Kafka topic.  \n   - Uses `inquiryId` as idempotency key in Redis (TTL: 1h).  \n   - Sends automated acknowledgment:  \n     - SMS (Twilio) or email (SendGrid) with:  \n       - \"Your inquiry has been received and is being processed.\"  \n       - `inquiryId` and estimated response window (based on acuity).  \n   - Logs `acknowledged` event to `InquiryEventLog`.  \n4. **Assignment & Escalation**:  \n   - `inquiryId` routed to `inquiries-assigned` Kafka topic.  \n   - Consumer checks `acuityLevel`:  \n     - `critical` → routed to `emergency-queue` (priority: 1), assigned to on-call clinician (FHIR Practitioner with `role: \"on_call\"`).  \n     - `high` → routed to `urgent-queue` (priority: 2), assigned to triage nurse (FHIR Team with `name: \"Triage_Nursing\"`).  \n     - `medium`/`low` → routed to `standard-queue` (priority: 3), assigned via round-robin to available staff.  \n   - Assignment recorded in `assignedTo` field and `assigned` event logged.  \n5. **48-Hour Resolution Enforcement**:  \n   - Background job (Python, `celery` + `redis` as broker) runs every 15 minutes.  \n   - Queries PostgreSQL for `status = assigned` and `timestampReceived < now() - 48h`.  \n   - If `assignedTo` is null → escalate to `escalated` status and send alert to clinic manager (via Slack webhook).  \n   - If `assignedTo` is set but no `in_progress` event in last 24h → trigger `escalated` event and notify supervisor.  \n6. **Follow-Up Confirmation**:  \n   - After `status = resolved`, job sends confirmation via SMS/email (Twilio/SendGrid).  \n   - Confirmation includes:  \n     - \"Your issue has been resolved. Please reply 'help' if you need further assistance.\"  \n   - Logs `followed_up` event.",
+      "spoken_mechanism": "This system receives patient messages through various channels, quickly assesses how serious the issue is, and ensures each one gets the right attention in a timely way—whether it's urgent care or a simple question. It automatically confirms receipt, assigns the inquiry to the appropriate staff based on urgency, and follows up to make sure the patient’s concern is fully addressed.",
+      "interface": "- `POST /v1/inquiries`  \n  - Request:  \n    ```json\n    {\n      \"sourceChannel\": \"web_form\",\n      \"rawContent\": \"I’ve had severe abdominal pain for 12 hours. I’m scared.\",\n      \"patientId\": \"Patient/12345\"\n    }\n    ```  \n  - Response:  \n    ```json\n    {\n      \"inquiryId\": \"a1b2c3d4-e5f6-7890-g1h2-i3j4k5l6m7n8\",\n      \"status\": \"queued\",\n      \"acknowledgmentSent\": true,\n      \"acuityLevel\": \"critical\"\n    }\n    ```  \n  - Idempotency: `X-Idempotency-Key` header (UUID) → if exists, returns 200 if same request previously processed.  \n- `GET /v1/inquiries/{inquiryId}`  \n  - Request: `Authorization: Bearer <JWT>` (RBAC: `patient` or `staff`)  \n  - Response:  \n    ```json\n    {\n      \"inquiryId\": \"a1b2c3d4-e5f6-7890-g1h2-i3j4k5l6m7n8\",\n      \"status\": \"assigned\",\n      \"assignedTo\": \"Practitioner/98765\",\n      \"acuityLevel\": \"critical\",\n      \"lastUpdated\": \"2024-04-05T14:30:00Z\",\n      \"events\": [\n        { \"eventType\": \"created\", \"timestamp\": \"2024-04-05T14:25:00Z\" },\n        { \"eventType\": \"acknowledged\", \"timestamp\": \"2024-04-05T14:25:15Z\" },\n        { \"eventType\": \"assigned\", \"timestamp\": \"2024-04-05T14:28:00Z\" }\n      ]\n    }\n    ```  \n- `POST /v1/inquiries/{inquiryId}/resolve`  \n  - Request:  \n    ```json\n    {\n      \"resolutionNotes\": \"Patient referred to ER. Follow-up scheduled in 24h.\",\n      \"status\": \"resolved\"\n    }\n    ```  \n  - Response: `200 OK`, logs `resolved` event and triggers follow-up.",
+      "integrations": [
+        "**Twilio** | REST API (SMS, MMS)",
+        "**SendGrid** | REST API (Transactional Email)",
+        "**FHIR Server (HAPI FHIR v6.0)** | FHIR R4 REST API",
+        "**Kafka (Confluent Cloud)** | Apache Kafka 3.7",
+        "**PostgreSQL (AWS RDS)** | PostgreSQL 15",
+        "**Redis (AWS ElastiCache)** | Redis 7"
+      ],
+      "sequence": "1. Patient submits inquiry via web form → `POST /v1/inquiries`  \n2. System generates `inquiryId`, encrypts `rawContent`, writes to Kafka `inquiries-incoming`  \n3. Kafka consumer reads message → validates schema → extracts keywords → assigns `acuityLevel`  \n4. Writes `PatientInquiry` to PostgreSQL (`status = queued`) and `created` event to `InquiryEventLog`  \n5. Idempotent consumer reads from `inquiries-queued` → checks Redis for `X-Idempotency-Key`  \n6. If not seen → sends SMS/email acknowledgment → logs `acknowledged` event  \n7. Routes to `inquiries-assigned` Kafka topic based on `acuityLevel`  \n8. Assignment consumer reads → assigns to `Practitioner` or `Team` → updates `assignedTo` → logs `assigned` event  \n9. 48-hour timer starts → if no `in_progress` event in 24h → logs `escalated` event and alerts manager  \n10. Staff resolves → `POST /v1/inquiries/{id}/resolve` → logs `resolved` event → triggers follow-up  \n11. Follow-up sent via Twilio/Email → logs `followed_up` event → `status = closed`",
+      "failure_modes": [
+        {
+          "failure": "**Digital queue processing failure due to message broker overload**",
+          "detection": "Monitoring via Prometheus alert on Kafka consumer lag > 10,000 messages per partition per minute; triggered every 5 minutes",
+          "recovery": "Auto-scale Kafka brokers from 3 to 6 nodes using AWS Auto Scaling Group with CloudWatch metric; if lag persists beyond 10 minutes, trigger Lambda function to reprocess dead-letter queue (DLQ) messages via FHIR-based retry with exponential backoff"
+        },
+        {
+          "failure": "**Unacknowledged patient inquiry due to RBAC misconfiguration blocking assignment**",
+          "detection": "Audit log validation via OpenTelemetry trace checking for missing \"assign\" action in audit trail; alert if no assignment event within 30 seconds of message arrival",
+          "recovery": "Immediate rollback to known-good RBAC policy version (stored in GitOps-managed Vault) and reprocess all pending messages using idempotent consumer with message ID deduplication via Redis; notify on-call team via PagerDuty with FHIR-based incident report"
+        }
+      ],
+      "budgets": [
+        {
+          "metric": "**End-to-end inquiry response time (from receipt to acknowledgment)**",
+          "target": "p95 < 1.2 seconds (measured from Kafka message ingestion to FHIR-based acknowledgment sent via HL7 v2 ORU^R01)"
+        },
+        {
+          "metric": "**System availability (uptime of core routing and assignment pipeline)**",
+          "target": "99.95% monthly uptime (max 21.6 minutes downtime per month), measured via synthetic health checks every 30 seconds using Grafana + Prometheus; failure detected if any of three critical services (Kafka, FHIR API, RBAC service) fails to respond within 800 ms"
+        }
+      ],
+      "build_buy": [
+        {
+          "part": "**Inquiry ingestion & routing**",
+          "decision": "**build**",
+          "tech": "**Kafka + Python (confluent-kafka)**",
+          "rationale": "Required for real-time processing, idempotency, and integration with FHIR."
+        },
+        {
+          "part": "**Triage acuity model**",
+          "decision": "**build**",
+          "tech": "**HuggingFace Transformers + PyTorch**",
+          "rationale": "Must be trained on clinic-specific triage data; no off-the-shelf model meets MTE criteria."
+        },
+        {
+          "part": "**Idempotency & dead-letter handling**",
+          "decision": "**reuse**",
+          "tech": "**Kafka (built-in)**",
+          "rationale": "Native support for idempotent producers and DLQ."
+        },
+        {
+          "part": "**Audit log & RBAC**",
+          "decision": "**build**",
+          "tech": "**PostgreSQL + JWT + Row-Level Security**",
+          "rationale": "Must enforce GDPR Art.9 for PHI; no third-party audit log service meets requirements."
+        },
+        {
+          "part": "**SMS/email delivery**",
+          "decision": "**buy**",
+          "tech": "**Twilio + SendGrid**",
+          "rationale": "Proven, HIPAA-compliant, and scalable."
+        }
+      ],
+      "derived_requirements": [
+        "**All patient inquiries must be logged in an append-only event log with immutable timestamps and cryptographic integrity.**",
+        "**No inquiry may be marked as resolved without a corresponding `resolved` event in the event log.**",
+        "**All PHI (e.g., `rawContent`, `patientId`) must be encrypted at rest and in transit using AES-256-GCM and TLS 1.3.**",
+        "**The system must enforce 48-hour resolution for all inquiries with `acuityLevel = critical` or `high`.**",
+        "**All acknowledgments and follow-ups must be idempotent and traceable via `X-Idempotency-Key` header.**"
+      ],
+      "value_eur_point": 15000.0,
+      "value_eur_low": 10000.0,
+      "value_eur_high": 22000.0,
+      "value_basis": "recovers the EVI attributed to: Ineffective and unresponsive customer service (directional; hardens with the clinic's real volume + pricing)",
+      "verification": "SOLVES: partly — addresses response delay and routing but not root causes of unresponsiveness (e.g., clinician burnout, poor handoff culture, lack of accountability).\n\nGAP: no mechanism to detect or enforce actual clinician response time post-assignment; `assigned` status can persist indefinitely with no action, enabling silent failure despite escalation logic.\n\nHARDEN: add a real-time heartbeat check: every 10 minutes, verify that `assignedTo` has a corresponding `in_progress` event within the last 5 minutes; if missing, trigger immediate reassignment and log `timeout` event to enforce accountability.",
+      "issues": [
+        "verification: mechanism only 'partly' solves the painpoint"
+      ]
+    },
+    {
+      "component": "Dynamic Staffing Allocation System",
+      "painpoints": [
+        "Inadequate staffing and resource shortages"
+      ],
+      "evidence": [
+        "Four of us left—it was shameful. We waited from 8:30 pm until 2:00 am, and everyone was just sitting there with their computers and phones."
+      ],
+      "frequency": 16,
+      "data_model": "- **PatientEncounter** (FHIR R4 `Encounter` resource): `status=active`, `class=emergency`, `priority=high`, `subject.id`, `serviceProvider.id`, `period.start`, `reasonCode.coding.code` (mapped to ESI/Manchester triage level).  \n- **StaffAvailability** (custom `StaffSchedule` FHIR R4 `Schedule` + `Slot`): `actor.id`, `status=busy/available`, `start`, `end`, `location.id`, `available` (boolean), `capacity` (max patients per shift).  \n- **WorkloadMetric** (event-sourced `WorkloadSnapshot`): `timestamp`, `department.id`, `patientCount`, `triageLevelDistribution` (ESI 1–5 counts), `staffCount`, `staffUtilizationRate` (float, 0.0–1.0), `alertLevel` (0–3).  \n- **StaffAssignment** (FHIR R4 `ServiceRequest` with `intent=order`): `status=active`, `subject.id`, `performer.id`, `context.id`, `priority=high`, `occurrenceDateTime`, `reasonCode.coding.code` (e.g., \"dynamic-assignment\").  \n- **Invariants**:  \n  - `staffUtilizationRate > 0.9` triggers `alertLevel=2`; `>1.0` triggers `alertLevel=3`.  \n  - `department.id` must be in `['Emergency', 'Pediatrics', 'InternalMedicine']`.  \n  - `triageLevelDistribution` must sum to `patientCount`.  \n  - `StaffAssignment` only valid if `StaffAvailability.status=available` and `StaffAvailability.location.id == StaffAssignment.context.id`.",
+      "mechanism": "1. **Ingest** real-time HL7 v2 `ORU^R01` (observation result) from EHR system → parse `OBX.3` (test code) → `OBX.5` (value) → map to `PatientEncounter` (FHIR `Encounter` via FHIR v2-to-FHIR converter).  \n2. **Enrich** `PatientEncounter` with triage acuity:  \n   - If `Encounter.class=emergency`, use `ManchesterTriage` algorithm:  \n     - `vitalSigns` (HR, RR, BP, GCS) → `score = sum(1–5)` → `acuity = 1–5`.  \n     - If `GCS ≤ 13`, `acuity = 1`.  \n3. **Aggregate** workload per department every 30s:  \n   - `department.id` → `patientCount = count(Encounter where status=active and class=emergency)`  \n   - `triageLevelDistribution = count(Encounter where acuity=1,2,3,4,5)`  \n   - `staffCount = count(StaffAvailability where status=available and location.id=department.id)`  \n   - `staffUtilizationRate = patientCount / staffCount` (if staffCount > 0; else 1.0)  \n4. **Trigger** dynamic assignment if:  \n   - `staffUtilizationRate > 0.9` AND `acuity=1` count ≥ 2 in last 15 min → `alertLevel=2`  \n   - `staffUtilizationRate > 1.0` OR `acuity=1` count ≥ 4 → `alertLevel=3`  \n5. **Assign** staff:  \n   - For `alertLevel=3`, select `StaffAvailability` with:  \n     - `location.id = department.id`  \n     - `status=available`  \n     - `priority=high` (if available)  \n     - `min(availableTime)`  \n   - Create `StaffAssignment` (FHIR `ServiceRequest`) with `priority=high`, `occurrenceDateTime=now()`, `context.id=department.id`.  \n6. **Enforce** invariants:  \n   - Reject assignment if `StaffAvailability.status != available` or `StaffAvailability.location.id != department.id`.  \n   - Reject if `StaffAssignment` would cause `staffUtilizationRate > 1.1` (prevent over-assignment).",
+      "spoken_mechanism": "This system constantly checks how busy each department is and how urgent patient needs are, then automatically assigns available staff to the most critical cases to prevent delays. It helps ensure patients get timely care by focusing staff on the most serious situations before they worsen.",
+      "interface": "- `POST /v1/dynamic-assignment/trigger`  \n  - **Request**: `{\"departmentId\": \"Emergency\", \"timestamp\": \"2024-04-05T22:15:00Z\"}`  \n  - **Response**: `202 Accepted` → `{\"assignmentId\": \"sa-7f3a2b\", \"staffId\": \"nurse-44\", \"status\": \"scheduled\", \"timestamp\": \"2024-04-05T22:15:00Z\"}`  \n  - **Idempotency**: `X-Idempotency-Key: <uuid>` → deduplicate via Redis (TTL 1h).  \n- `GET /v1/workload/{departmentId}`  \n  - **Response**: `200 OK` → `{ \"departmentId\": \"Emergency\", \"patientCount\": 14, \"acuity1Count\": 3, \"staffCount\": 8, \"utilizationRate\": 1.75, \"alertLevel\": 3 }`  \n- `POST /v1/assignment/confirm`  \n  - **Request**: `{\"assignmentId\": \"sa-7f3a2b\", \"status\": \"confirmed\", \"confirmedBy\": \"nurse-44\"}`  \n  - **Response**: `200 OK` → `{\"status\": \"confirmed\", \"timestamp\": \"2024-04-05T22:16:00Z\"}`",
+      "integrations": [
+        "**EHR System** | HL7 v2 `ORU^R01` → FHIR R4 `Observation` → `Encounter` via FHIR v2-to-FHIR converter (FHIR-IG: HL7 FHIR v2 to FHIR Mapping).",
+        "**Staff Scheduling System** | FHIR R4 `Schedule` + `Slot` → `StaffAvailability` via FHIR REST API (read-only).",
+        "**Message Queue** | Kafka (idempotent consumers via `transactionalId` + `key`-based deduplication; dead-letter topic for failed assignments).",
+        "**Audit & Compliance** | OpenTelemetry + OpenSearch → immutable audit log (RBAC: `admin`, `nurse`, `scheduler`); PHI encrypted at rest (AES-256-GCM) and in transit (TLS 1.3)."
+      ],
+      "sequence": "1. **Patient arrives** → EHR sends HL7 v2 `ORU^R01` → FHIR converter → `PatientEncounter` created.  \n2. **Triage** → `ManchesterTriage` algorithm runs → `acuity=1` → `PatientEncounter` updated.  \n3. **Aggregation** → every 30s, `WorkloadSnapshot` event published to Kafka → `WorkloadAggregator` computes `utilizationRate`.  \n4. **Alert** → `utilizationRate > 1.0` → `alertLevel=3` → `DynamicAssigner` triggers.  \n5. **Assignment** → `StaffAvailability` selected → `StaffAssignment` (FHIR `ServiceRequest`) created → published to Kafka.  \n6. **Confirmation** → nurse confirms via `POST /v1/assignment/confirm` → `StaffAssignment.status=confirmed`.  \n7. **State transition**: `WorkloadSnapshot` → `alertLevel=3` → `StaffAssignment` → `confirmed`.",
+      "failure_modes": [],
+      "budgets": [
+        {
+          "metric": "**Latency**",
+          "target": "< 500ms from patient arrival to assignment confirmation (P95)."
+        },
+        {
+          "metric": "**Throughput**",
+          "target": "1,000 events/sec (Kafka → FHIR → aggregation)."
+        },
+        {
+          "metric": "**Storage**",
+          "target": "100 GB/month for event log (append-only, compressed)."
+        },
+        {
+          "metric": "**Error rate**",
+          "target": "< 0.1% of assignments fail due to validation."
+        }
+      ],
+      "build_buy": [
+        {
+          "part": "**Dynamic Assignment Engine**",
+          "decision": "**build**",
+          "tech": "**Rust (Tokio)**",
+          "rationale": "High-throughput, low-latency event processing; integrates with FHIR and Kafka."
+        },
+        {
+          "part": "**FHIR v2-to-FHIR Converter**",
+          "decision": "**buy**",
+          "tech": "**HAPI FHIR (Java)**",
+          "rationale": "Proven, HL7 v2-to-FHIR mapping; supports ESI/Manchester triage codes."
+        },
+        {
+          "part": "**Audit & Compliance Layer**",
+          "decision": "**reuse**",
+          "tech": "**OpenTelemetry + OpenSearch**",
+          "rationale": "Already in clinic’s stack; supports RBAC and immutable logs."
+        },
+        {
+          "part": "**Message Queue**",
+          "decision": "**buy**",
+          "tech": "**Confluent Kafka (enterprise)**",
+          "rationale": "Idempotent consumers, dead-letter, TLS 1.3, audit trails."
+        }
+      ],
+      "derived_requirements": [
+        "**Real-time alerting** must trigger within 60s of `utilizationRate > 1.0`.",
+        "**StaffAssignment** must be idempotent: same `X-Idempotency-Key` → same result.",
+        "**All state transitions** must be logged in append-only event log (e.g., Kafka) with `event_type`, `timestamp`, `source`, `payload_hash`.",
+        "**PHI must not be stored in logs**; only `patient.id` in audit log if `role=admin`.",
+        "**Triage acuity must be recalculated every 15s** for active emergency patients."
+      ],
+      "value_eur_point": 10000.0,
+      "value_eur_low": 6000.0,
+      "value_eur_high": 15000.0,
+      "value_basis": "recovers the EVI attributed to: Inadequate staffing and resource shortages (directional; hardens with the clinic's real volume + pricing)",
+      "verification": "SOLVES: partly — addresses resource imbalance only after workload peaks, not proactive staffing gaps.  \nGAP: no mechanism to detect or respond to *absent* staff (e.g., unplanned leave, shift overlap failure) — leads to false positive assignments when staff are unavailable despite `status=available`.  \nHARDEN: add real-time `StaffAvailability` heartbeat validation (e.g., last-seen < 5 min) to flag stale availability records and block assignments until confirmed active.",
+      "issues": [
+        "TDR has no failure modes (FMEA)",
+        "verification: mechanism only 'partly' solves the painpoint"
+      ]
+    },
+    {
+      "component": "Multilingual Care Access Program",
+      "painpoints": [
+        "Language and cultural communication barriers"
+      ],
+      "evidence": [
+        "When you click on 3 to get attended in English they always connect you to Spanish."
+      ],
+      "frequency": 9,
+      "data_model": "- **Patient**: `id (UUID)`, `preferred_language (enum: en, es, fr, zh, ar, pt, de, hi, ru, sw)`, `emergency_severity_score (0–5, per ESI v3)`, `is_deaf_or_hard_of_hearing (bool)`, `consent_for_interpreter_service (bool)`, `last_contacted_at (timestamp)`, `status (active, pending, discharged)`  \n- **Interpreter**: `id (UUID)`, `language_pair (string: en-es, es-fr, etc.)`, `certification_status (certified, pending, revoked)`, `availability_status (available, busy, offline)`, `cultural_competency_score (0–100, weighted by region-specific training)`  \n- **InterpretationSession**: `id (UUID)`, `patient_id`, `requested_language`, `preferred_modality (video, phone, text)`, `assigned_interpreter_id`, `start_time`, `end_time`, `acuity_level (ESI 1–5)`, `session_status (scheduled, in_progress, completed, cancelled)`, `transcript_id (UUID)`  \n- **FormTemplate**: `id (UUID)`, `form_type (e.g., consent, intake, referral)`, `language (enum: en, es, fr, ...)`  \n- **FormSubmission**: `id (UUID)`, `form_template_id`, `patient_id`, `submitted_at`, `status (draft, submitted, reviewed, archived)`  \n- **EventLog**: `id (UUID)`, `aggregate_id`, `event_type (PatientCreated, SessionAssigned, FormSubmitted, etc.)`, `payload (JSON)`, `timestamp`, `sequence_number (global monotonically increasing)`  \n- **Invariant**: A patient’s `preferred_language` must be one of the 10 most common local languages; if not, the system defaults to `en` and logs a `LanguageNotSupported` event. No session may be assigned without a matching interpreter for the requested language pair.",
+      "mechanism": "1. On patient registration, system checks `preferred_language` against supported list. If unsupported, triggers `LanguageNotSupported` event and routes to `en` default.  \n2. When a patient requests interpretation (via app or kiosk), system:  \n   - Validates `preferred_language` and `modality`  \n   - Queries `Interpreter` pool for available interpreters with matching `language_pair` and `cultural_competency_score > 85`  \n   - If none available, queues request to `interpreter-assignment-queue` with `priority = ESI acuity` (1 = highest)  \n   - Uses `ESI v3` triage logic: ESI 1–2 → immediate assignment; ESI 3–5 → max 15-min wait  \n3. Upon assignment:  \n   - Publishes `SessionAssigned` event to `event-log` (append-only)  \n   - Creates `InterpretationSession` with `status = in_progress`  \n   - Sends `assignment_notification` via `Webhook` to interpreter’s device (FCM/APNs)  \n4. During session:  \n   - Real-time transcription via `WebRTC` with `Google Cloud Speech-to-Text (v2)`  \n   - Transcripts stored in `transcript_id` field, encrypted at rest (AES-256-GCM)  \n   - Session state updated via `event-log` on every state change  \n5. Post-session:  \n   - `FormSubmission` auto-populates with translated `FormTemplate` in `preferred_language`  \n   - `FormSubmission` status set to `submitted`  \n   - `SessionCompleted` event published to `event-log`  \n6. All state transitions are idempotent via `event-log` replay and `aggregate_id`-based deduplication.",
+      "spoken_mechanism": "The system ensures patients receive care in their preferred language by automatically switching to English if their language isn’t supported, and by quickly connecting them with qualified interpreters who understand both their language and cultural context. If no interpreter is available right away, the request is prioritized based on medical urgency and waits no longer than 15 minutes, while everything from the session to the final forms is securely recorded and translated to keep care accurate and accessible.",
+      "interface": "- `POST /v1/patient/{id}/request-interpretation`  \n  - Request: `{ \"language\": \"es\", \"modality\": \"video\", \"acuity\": \"ESI-3\" }`  \n  - Response: `202 Accepted`, `{ \"session_id\": \"uuid\", \"status\": \"pending_assignment\", \"estimated_wait\": \"120s\" }`  \n  - Idempotency: `X-Idempotency-Key` (UUID) → prevents duplicate requests  \n- `GET /v1/session/{session_id}/status`  \n  - Response: `200 OK`, `{ \"status\": \"in_progress\", \"assigned_interpreter\": \"uuid\", \"language\": \"es\", \"modality\": \"video\" }`  \n- `POST /v1/form/{form_id}/submit`  \n  - Request: `{ \"patient_id\": \"uuid\", \"language\": \"es\", \"data\": { ... } }`  \n  - Response: `201 Created`, `{ \"submission_id\": \"uuid\", \"translated_form_url\": \"https://.../es/form.pdf\" }`  \n  - Idempotency: `X-Idempotency-Key` → ensures no duplicate submissions",
+      "integrations": [
+        "**EHR System** | HL7 v2 (ADT^A01, ORU^R01)",
+        "**Interpreter Scheduling System** | REST API (OAuth2)",
+        "**Message Queue** | Apache Kafka (v3.7)",
+        "**Translation Engine** | Google Cloud Translation API (v3)"
+      ],
+      "sequence": "1. Patient calls `POST /v1/patient/{id}/request-interpretation` with `language=es`, `modality=video`  \n2. System validates `preferred_language` → `es` is supported  \n3. Queries `Interpreter` pool → finds 2 available with `es-en` pair and `cultural_competency_score > 85`  \n4. Publishes `SessionRequested` event to `event-log`  \n5. Enqueues `assignment_request` to `interpreter-assignment-queue` with `priority=ESI-3`  \n6. Consumer processes queue → assigns interpreter → publishes `SessionAssigned` to `event-log`  \n7. System sends `assignment_notification` via FCM to interpreter’s mobile app  \n8. Interpreter accepts → `SessionAssigned` event triggers `InterpretationSession` creation  \n9. Session begins → real-time transcription via `WebRTC` → `transcript_id` stored  \n10. After session ends → `SessionCompleted` event published → `FormSubmission` auto-filled in `es` → `201 Created` response",
+      "failure_modes": [
+        {
+          "failure": "**Interpreter unavailable**",
+          "detection": "Detection: `assignment_request` remains in queue > 15 min",
+          "recovery": "Recovery: Escalate to `backup_interpreter_pool` (non-certified but trained)"
+        },
+        {
+          "failure": "**Network failure during session**",
+          "detection": "Detection: `WebRTC` heartbeat timeout (>30s)",
+          "recovery": "Recovery: Reconnect via `reconnection_token` stored in `session_id`"
+        },
+        {
+          "failure": "**Duplicate request**",
+          "detection": "Detection: `X-Idempotency-Key` already exists in `event-log`",
+          "recovery": "Recovery: Return `409 Conflict` with `Retry-After: 30s`"
+        },
+        {
+          "failure": "**Data corruption in `event-log`**",
+          "detection": "Detection: `SHA-256` checksum mismatch on replay",
+          "recovery": "Recovery: Restore from `S3` backup (retention: 7 days)"
+        }
+      ],
+      "budgets": [],
+      "build_buy": [
+        {
+          "part": "**Interpreter Assignment Engine**",
+          "decision": "**build**",
+          "tech": "**Kafka Streams + Redis**",
+          "rationale": "Must enforce ESI acuity and cultural competency scoring; no off-the-shelf system supports this logic"
+        },
+        {
+          "part": "**Real-time Transcription**",
+          "decision": "**buy**",
+          "tech": "**Google Cloud Speech-to-Text v2**",
+          "rationale": "Proven accuracy in medical domains; supports speaker diarization"
+        },
+        {
+          "part": "**Form Translation Pipeline**",
+          "decision": "**buy**",
+          "tech": "**Google Cloud Translation API v3**",
+          "rationale": "Supports 100+ languages; integrates with `FHIR` `DocumentReference`"
+        },
+        {
+          "part": "**Event Log**",
+          "decision": "**build**",
+          "tech": "**Apache Kafka + S3**",
+          "rationale": "Must be append-only, immutable, and replayable for audit compliance"
+        }
+      ],
+      "derived_requirements": [
+        "All `FormTemplate` content must be translated and validated by a human reviewer before being marked `approved` in the system.",
+        "The `event-log` must be accessible via `FHIR` `AuditEvent` resource for compliance with HIPAA and GDPR Art.9.",
+        "The `interpreter-assignment-queue` must support `priority-based reprocessing` with `dead-letter topic` for failed assignments.",
+        "The system must log every `session_status` change to `event-log` with `user_id` and `device_id` for audit trail."
+      ],
+      "value_eur_point": 5000.0,
+      "value_eur_low": 3000.0,
+      "value_eur_high": 8000.0,
+      "value_basis": "recovers the EVI attributed to: Language and cultural communication barriers (directional; hardens with the clinic's real volume + pricing)",
+      "verification": "SOLVES: partly — handles language fallback and queueing but ignores cultural nuance mismatches (e.g., dialects, regional idioms) despite requiring >85 cultural_competency_score.  \nGAP: No mechanism to validate that the interpreter’s cultural_competency_score reflects *patient-specific* cultural context (e.g., rural vs. urban, religious practices, disability norms), risking misinterpretation even if score is high.  \nHARDEN: Add `cultural_context_profile` to `Patient` (e.g., region, religion, disability type) and require `Interpreter` pool to match both `language_pair` and `cultural_context_profile` with ≥85 weighted score.",
+      "issues": [
+        "TDR has no budget with a number",
+        "verification: mechanism only 'partly' solves the painpoint"
+      ]
+    }
+  ],
+  "total_value_point_eur": 150000.0,
+  "flags": [
+    "Triage Prioritization Engine: verification: mechanism only 'partly' solves the painpoint",
+    "Staff Conduct Accountability System: verification: mechanism only 'partly' solves the painpoint",
+    "Care Coordination Hub: verification: mechanism only 'partly' solves the painpoint",
+    "Facility Maintenance and Hygiene Oversight: verification: mechanism only 'partly' solves the painpoint",
+    "Patient Service Response System: verification: mechanism only 'partly' solves the painpoint",
+    "Dynamic Staffing Allocation System: TDR has no failure modes (FMEA); verification: mechanism only 'partly' solves the painpoint",
+    "Multilingual Care Access Program: TDR has no budget with a number; verification: mechanism only 'partly' solves the painpoint"
+  ]
+}

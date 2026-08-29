@@ -1,0 +1,167 @@
+{
+  "name": "CliniFlow",
+  "positioning": "A unified clinical operations platform for medical clinics that integrates real-time patient triage, staff accountability, care coordination, facility oversight, patient inquiry routing, dynamic staffing, and multilingual access through a shared event-driven architecture.",
+  "substrate": [
+    "unified intake & event log",
+    "priority & routing engine",
+    "operational dashboards",
+    "scheduled job orchestrator",
+    "access control & audit",
+    "idempotent projection service"
+  ],
+  "modules": [
+    {
+      "name": "Triage Prioritization Engine",
+      "pains": [
+        "Systemic delays and poor triage in emergency and outpatient care"
+      ],
+      "capability": "Automatically route incoming patient cases to appropriate care pathways based on urgency and clinical criteria using real-time triage rules and historical wait-time data.",
+      "uses": [
+        "idempotent projection service",
+        "priority & routing engine",
+        "unified intake & event log"
+      ],
+      "shares_with": [
+        "Care Coordination Hub",
+        "Dynamic Staffing Allocation System",
+        "Facility Maintenance and Hygiene Oversight",
+        "Multilingual Care Access Program",
+        "Patient Service Response System"
+      ],
+      "value_eur_point": null
+    },
+    {
+      "name": "Staff Conduct Accountability System",
+      "pains": [
+        "Rude, unprofessional, and dismissive staff behavior"
+      ],
+      "capability": "Enforce standardized behavioral expectations through mandatory monthly training modules on empathy and professionalism, with documented feedback and performance reviews tied to disciplinary actions.",
+      "uses": [
+        "access control & audit",
+        "operational dashboards",
+        "scheduled job orchestrator"
+      ],
+      "shares_with": [
+        "Care Coordination Hub",
+        "Facility Maintenance and Hygiene Oversight",
+        "Multilingual Care Access Program",
+        "Patient Service Response System"
+      ],
+      "value_eur_point": null
+    },
+    {
+      "name": "Care Coordination Hub",
+      "pains": [
+        "Inadequate communication and coordination across care teams"
+      ],
+      "capability": "Maintain a persistent, shared patient context across care teams using a centralized, real-time clinical record system that logs all interactions, decisions, and handoffs.",
+      "uses": [
+        "idempotent projection service",
+        "operational dashboards",
+        "unified intake & event log"
+      ],
+      "shares_with": [
+        "Dynamic Staffing Allocation System",
+        "Facility Maintenance and Hygiene Oversight",
+        "Multilingual Care Access Program",
+        "Patient Service Response System",
+        "Staff Conduct Accountability System",
+        "Triage Prioritization Engine"
+      ],
+      "value_eur_point": null
+    },
+    {
+      "name": "Facility Maintenance and Hygiene Oversight",
+      "pains": [
+        "Poor facility conditions, hygiene, and infrastructure"
+      ],
+      "capability": "Implement a daily inspection checklist with digital reporting and automated alerts for maintenance issues, ensuring facilities meet hygiene and safety standards with 24-hour repair resolution.",
+      "uses": [
+        "priority & routing engine",
+        "scheduled job orchestrator",
+        "unified intake & event log"
+      ],
+      "shares_with": [
+        "Care Coordination Hub",
+        "Dynamic Staffing Allocation System",
+        "Multilingual Care Access Program",
+        "Patient Service Response System",
+        "Staff Conduct Accountability System",
+        "Triage Prioritization Engine"
+      ],
+      "value_eur_point": null
+    },
+    {
+      "name": "Patient Service Response System",
+      "pains": [
+        "Ineffective and unresponsive customer service"
+      ],
+      "capability": "Route all patient inquiries through a centralized digital queue with automated acknowledgment and escalation protocols, ensuring every complaint is logged, assigned, and resolved within 48 hours.",
+      "uses": [
+        "operational dashboards",
+        "priority & routing engine",
+        "unified intake & event log"
+      ],
+      "shares_with": [
+        "Care Coordination Hub",
+        "Dynamic Staffing Allocation System",
+        "Facility Maintenance and Hygiene Oversight",
+        "Multilingual Care Access Program",
+        "Staff Conduct Accountability System",
+        "Triage Prioritization Engine"
+      ],
+      "value_eur_point": null
+    },
+    {
+      "name": "Dynamic Staffing Allocation System",
+      "pains": [
+        "Inadequate staffing and resource shortages"
+      ],
+      "capability": "Monitor real-time workload across departments using live patient volume and staff availability data, then dynamically assign staff to high-demand areas to prevent burnout.",
+      "uses": [
+        "idempotent projection service",
+        "priority & routing engine",
+        "unified intake & event log"
+      ],
+      "shares_with": [
+        "Care Coordination Hub",
+        "Facility Maintenance and Hygiene Oversight",
+        "Multilingual Care Access Program",
+        "Patient Service Response System",
+        "Triage Prioritization Engine"
+      ],
+      "value_eur_point": null
+    },
+    {
+      "name": "Multilingual Care Access Program",
+      "pains": [
+        "Language and cultural communication barriers"
+      ],
+      "capability": "Provide on-demand interpretation services via video and phone, with staff trained in cultural competency and all patient forms and instructions available in the most common local languages.",
+      "uses": [
+        "access control & audit",
+        "scheduled job orchestrator",
+        "unified intake & event log"
+      ],
+      "shares_with": [
+        "Care Coordination Hub",
+        "Dynamic Staffing Allocation System",
+        "Facility Maintenance and Hygiene Oversight",
+        "Patient Service Response System",
+        "Staff Conduct Accountability System",
+        "Triage Prioritization Engine"
+      ],
+      "value_eur_point": null
+    }
+  ],
+  "price": {
+    "model": "one-time",
+    "amount_eur": null
+  },
+  "recoverable_point_eur": null,
+  "recoverable_low_eur": null,
+  "recoverable_high_eur": null,
+  "roi_multiple": null,
+  "payback_note": "",
+  "flags": []
+}

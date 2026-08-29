@@ -31,9 +31,8 @@ def _education(state: FactoryState):
                    key=lambda c: -c.frequency)[:t.education_depth]
     beats, scenes = [], []
     for c in pains:
-        quote = _clean(c.evidence[0].content) if c.evidence else c.label
         tmpl = t.education_beats.get(c.id, t.education_fallback)
-        beats.append(tmpl.format(quote=f"“{quote}”"))
+        beats.append(tmpl.format(finding=c.finding or c.label))   # templates speak the distilled finding
         scenes.append({"pain": c.id, "node": fix_node[c.id].name})
     return beats, scenes
 
@@ -54,7 +53,7 @@ def build_videos(state: FactoryState) -> list[VideoSpec]:
             t.problem,
             education,
             t.closing.format(invariant=inv),
-            t.impact.format(headline=headline),
+            t.impact.format(impact_phrase=headline),
         ])
 
     comp = {"aspect": "4:5", "education_scenes": scenes}   # drives stage-deck node highlights

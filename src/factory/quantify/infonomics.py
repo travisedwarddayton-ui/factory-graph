@@ -242,9 +242,11 @@ def quantify(diagnosis: Diagnosis, reviews: list[Review], segment: str, llm: LLM
 
     # ONE recoverable pool from a stated assumption set, SPLIT across problems by weight
     # (frequency × severity) so the per-problem figures SUM EXACTLY to the headline. One engine.
-    have = bool(econ.provided and econ.customers_per_year and econ.avg_customer_value_eur)
-    at_risk = econ.annual_at_risk_rate if econ.annual_at_risk_rate is not None else 0.05
-    recov = econ.recovery_rate if econ.recovery_rate is not None else 0.5
+    # ALL inputs must be real — NO assumed rate defaults. Missing anything → fail closed (no €).
+    have = bool(econ.provided and econ.customers_per_year and econ.avg_customer_value_eur
+                and econ.annual_at_risk_rate is not None and econ.recovery_rate is not None)
+    at_risk = econ.annual_at_risk_rate
+    recov = econ.recovery_rate
     pool = (econ.customers_per_year * at_risk * recov * econ.avg_customer_value_eur) if have else None
     tw = sum(i.weight for i in addr_issues) or 1.0
 

@@ -1,0 +1,47 @@
+{
+  "formula": "per-inquiry funnel: unanswered → recover → no-show reduced by reminder effect",
+  "assumptions": [
+    "fixed pains driving upside (from DESIGN): Automated Appointment Scheduling and Confirmation System, Upfront Service Pricing Portal with Itemized Cost Breakdown, Staff Conduct and Communication Protocol with Real-Time Feedback, Digital Booking System with Real-Time Sync and Lab Integration, Automated Refund Processing and Policy Enforcement Engine",
+    "unanswered-inquiry rate 23% — DIRECTIONAL (vendor), confirm with clinic",
+    "recover 60% of missed inquiries — model assumption",
+    "new-patient value €300 / LTV €4500 — DIRECTIONAL until provided",
+    "target numbers ESTIMATED for segment — € left uncomputed on purpose"
+  ],
+  "levers": [
+    {
+      "name": "reminder effect on no-shows",
+      "value": 0.34,
+      "unit": "relative reduction",
+      "basis": "appointment reminders reduce non-attendance",
+      "sources": [
+        "jhmhp.amegroups.org — reminder meta-analysis (weighted mean ~34% relative)",
+        "pmc.ncbi.nlm.nih.gov — systematic review of digital reminders"
+      ],
+      "independent": true,
+      "geography": "EU",
+      "confidence": "high"
+    },
+    {
+      "name": "no-show baseline",
+      "value": 0.15,
+      "unit": "share of appointments",
+      "basis": "outpatient non-attendance baseline",
+      "sources": [
+        "pmc.ncbi.nlm.nih.gov — Catalan/Barcelona non-attendance study",
+        "pmc.ncbi.nlm.nih.gov — European outpatient cohort"
+      ],
+      "independent": true,
+      "geography": "ES",
+      "confidence": "medium"
+    }
+  ],
+  "annual_value_eur": null,
+  "uplift_pct": 0.25,
+  "headline": "+25% onboarding (computed from rates); € pending the clinic's real volume & pricing (DIRECTIONAL — escalate)",
+  "headline_provenance": [
+    "reminder effect on no-shows",
+    "no-show baseline",
+    "directional target assumptions"
+  ],
+  "computed": true
+}

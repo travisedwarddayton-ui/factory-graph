@@ -1,0 +1,24 @@
+building technical design (generate→refine→verify per component) …
+TDRs=7  flagged=7  → /mnt/projects/dev/factory-graph/runs/validation/teknon_cache/technical_design.json
+   ⚠️ Triage Prioritization Engine: verification: mechanism only 'partly' solves the painpoint
+   ⚠️ Staff Conduct Accountability System: verification: mechanism only 'partly' solves the painpoint
+   ⚠️ Care Coordination Hub: verification: mechanism only 'partly' solves the painpoint
+   ⚠️ Facility Maintenance and Hygiene Oversight: verification: mechanism only 'partly' solves the painpoint
+   ⚠️ Patient Service Response System: verification: mechanism only 'partly' solves the painpoint
+   ⚠️ Dynamic Staffing Allocation System: TDR has no failure modes (FMEA); verification: mechanism only 'partly' solves the painpoint
+   ⚠️ Multilingual Care Access Program: TDR has no budget with a number; verification: mechanism only 'partly' solves the painpoint
+running self-improvement loop (build transcript → score → improve weakest axis → repeat) …
+
+===== PER-ITERATION OBJECTIVE ANALYSIS =====
+  iter 1: composite=85.0  human=79  technical=76  value=100  hard=23 | deficiencies: case_1: hype/multiplier '15%'; case_1: ungrounded stat '250 minutes'; case_2: invented/ungrounded quote "The reception lady was very rude with us…"; case_3: hype/multiplier '95%'; case_5: invented/ungrounded quote "leave your number and we’ll call you bac…"; economics: hype/multiplier '5%'; case_2: vary — phrase 'here’s what i’d build:' repeats across 8 sections; case_3: vary — phrase 'here’s what i’d build:' repeats across 8 sections; case_4: vary — phrase 'here’s what i’d build:' repeats across 8 sections; case_5: vary — phrase 'here’s what i’d build:' repeats across 8 sections; case_6: vary — phrase 'here’s what i’d build:' repeats across 8 sections; close: vary — phrase 'here’s what i’d build:' repeats across 8 sections; cold_open: vary — phrase 'here’s what i’d build:' repeats across 8 sections; case_2: vary — phrase 'what i’d build: a' repeats across 8 sections; case_3: vary — phrase 'what i’d build: a' repeats across 8 sections; case_4: vary — phrase 'what i’d build: a' repeats across 8 sections; case_5: vary — phrase 'what i’d build: a' repeats across 8 sections; case_6: vary — phrase 'what i’d build: a' repeats across 8 sections; close: vary — phrase 'what i’d build: a' repeats across 8 sections; cold_open: vary — phrase 'what i’d build: a' repeats across 8 sections; case_4: vary — phrase 'this isn’t just about' repeats across 4 sections; case_5: vary — phrase 'this isn’t just about' repeats across 4 sections; case_7: vary — phrase 'this isn’t just about' repeats across 4 sections
+  iter 2: composite=87.1  human=81  technical=81  value=100  hard=2 | deficiencies: case_1: hype/multiplier '15%'; case_1: ungrounded stat '250 minutes'
+  iter 3: composite=87.1  human=81  technical=81  value=100  hard=2 | deficiencies: case_1: hype/multiplier '15%'; case_1: ungrounded stat '250 minutes'
+  iter 4: composite=87.1  human=81  technical=81  value=100  hard=2 | deficiencies: case_1: hype/multiplier '15%'; case_1: ungrounded stat '250 minutes'
+  iter 5: composite=87.1  human=81  technical=81  value=100  hard=2 | deficiencies: case_1: hype/multiplier '15%'; case_1: ungrounded stat '250 minutes'
+
+STATUS: escalated
+final axes: {'human': 80.8, 'technical': 80.6, 'value': 100.0}  composite=87.1
+sub-metrics: {'human': {'hype': 0, 'vague': 1, 'spoken_jargon': 0, 'passive': 25, 'sentence_len_sd': 9.4, 'words': 2208}, 'technical': {'mechanism_markers': 56, 'numeric_specifics': 14, 'mechanism_coverage': 0.7, 'vague': 1}, 'value': {'pain_coverage': 1.0, 'grounded_eur_mentions': 2, 'directional_honesty': True}}
+BATCHED ESCALATION (only what the loop couldn't lift): ["case_1: hype/multiplier '15%'", "case_1: ungrounded stat '250 minutes'"]
+
+words=2115 (~15.1 min)  OUTPUT: /mnt/projects/dev/factory-graph/runs/validation/teknon_transcript_improved.md

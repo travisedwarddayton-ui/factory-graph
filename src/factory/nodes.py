@@ -31,6 +31,40 @@ def diagnose(state: FactoryState) -> dict:
     return {"diagnosis": out["clusters"]}
 
 
+def evaluate_state(state: FactoryState) -> dict:
+    """Grounded CURRENT-STATE EVALUATION wired into the factory (corpus-only, € fail-closed).
+
+    Adapts the diagnosis PainClusters to the evaluation's Pain shape, re-grounds SEVERITY in the
+    star ratings of the supporting reviews (the cluster's own evidence quotes), and scores
+    prevalence / recency / validity / priority. NO euro figure is produced — that's client-gated."""
+    import json
+    import pathlib
+
+    from .diagnose.reviews_diagnostics import Diagnosis, Pain, filter_signal, ingest, quantify
+    from .evaluate import evaluate_current_state
+    from .llm import OpenAICompatLLM
+
+    pains = [Pain(label=c.label, finding=c.finding, severity=c.severity,
+                  scope=("addressable" if c.scope in ("operational", "addressable") else "out_of_scope"),
+                  quotes=[e.content for e in c.evidence])
+             for c in state.diagnosis]
+
+    raw = json.loads(pathlib.Path(state.source_ref).read_text())
+    raw = raw if isinstance(raw, list) else raw.get("reviews", raw.get("data", []))
+    all_reviews = ingest(raw)
+    complaints = filter_signal(all_reviews)
+
+    grounded = quantify(pains, complaints)                       # grounds severity/intensity from ratings
+    freq_by_label = {c.label: c.frequency for c in state.diagnosis}   # preserve the subgraph's full count
+    grounded = [p.model_copy(update={"frequency": freq_by_label.get(p.label, p.frequency)})
+                for p in grounded]
+
+    ev = evaluate_current_state(Diagnosis(pains=grounded), state.segment, OpenAICompatLLM(),
+                                reviews=complaints, review_total=len(all_reviews),
+                                complaint_total=len(complaints))
+    return {"current_state": ev}
+
+
 def design_solution(state: FactoryState) -> dict:
     """PainClusters → GraphSpec (the emitted LangGraph), including EVERY diagnostic.
 

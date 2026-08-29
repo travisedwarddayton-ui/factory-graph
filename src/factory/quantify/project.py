@@ -13,8 +13,21 @@ annual value is left None — the stage's honest "escalate for the clinic's numb
 
 from __future__ import annotations
 
-from ..state import GraphSpec, MoneyModel, PainCluster, TargetProfile
+from ..state import GraphSpec, MoneyModel, NodeSpec, PainCluster, TargetProfile
 from .evidence import base_levers
+
+
+def grounded_money_model(architecture, target: TargetProfile | None = None) -> MoneyModel:
+    """Adapter so the unified pipeline (which carries an Architecture, not PainClusters/GraphSpec)
+    uses the SAME chosen economics engine. build_money_model's math depends only on the cited
+    levers + target; clusters/spec only feed the 'fixed pains' assumption text — so we synthesize
+    them from the addressable Architecture elements. target=None → fail-closed € (directional)."""
+    addr = [e for e in architecture.elements if not getattr(e, "escalation", False)]
+    clusters = [PainCluster(id=e.name, label=e.name, frequency=0, severity="medium",
+                            evidence=[], scope="operational") for e in addr]
+    spec = GraphSpec(name="unified",
+                     nodes=[NodeSpec(name=e.name, role="fix", addresses=e.name) for e in addr])
+    return build_money_model(clusters, spec, target or TargetProfile())
 
 
 def _fixed_operational_pains(clusters: list[PainCluster], spec: GraphSpec) -> list[str]:

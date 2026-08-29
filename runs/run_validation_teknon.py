@@ -12,9 +12,7 @@ from run_diagnose_v2_turopark import OpenAICompatLLM
 REVIEWS = "/mnt/projects/dev/factory-graph/runs/validation/teknon_reviews.json"
 CACHE = pathlib.Path("/mnt/projects/dev/factory-graph/runs/validation/teknon_cache"); CACHE.mkdir(parents=True, exist_ok=True)
 llm = OpenAICompatLLM()
-client = q.UnitEconomics(provided=True, customers_per_year=30000, avg_customer_value_eur=200,
-                         customer_ltv_eur=2500, silent_multiplier_low=5, silent_multiplier_high=20,
-                         remediation_cost_eur=15000, horizon_T=3, horizon_t=1)
+# NO fabricated economics inputs. Real client volume/pricing or nothing — engine fails closed.
 
 def cached(name, builder, cls):
     f = CACHE / f"{name}.json"
@@ -28,7 +26,7 @@ diag = cached("diagnosis", lambda: d.diagnose(raw, llm, min_support=3, coverage_
 print(f"  DIAGNOSE: {len(diag.pains)} pains, coverage {diag.coverage}, gate {diag.issues or 'clean'}", flush=True)
 arch = cached("architecture", lambda: ad.design_qa(diag, llm), ad.Architecture)
 print(f"  DESIGN: {len(arch.elements)} elements, gate {arch.issues or 'clean'}", flush=True)
-quant = cached("quant", lambda: q.quantify(diag, complaints, "medical clinic", llm, target=client), q.QuantifyModel)
+quant = cached("quant", lambda: q.quantify(diag, complaints, "medical clinic", llm, target=None), q.QuantifyModel)
 nar = comp.compose_qa(diag, arch, quant, "medical clinic", llm, client_name="Centro Médico Teknon", top_n=3)
 
 print("\n===== TEKNON VALIDATION OUTPUT =====")

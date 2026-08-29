@@ -1,0 +1,12 @@
+running unified pipeline (diagnose→evaluate→design→quantify→economics→technical→platform→compose→produce) …
+
+===== UNIFIED RUN =====
+diagnosis pains: 7
+evaluation: complaints=460 complaint_share=0.7302 severity_mix_index=0.6586 | gate clean | money=None
+economics (grounded): uplift_pct=0.25 annual_eur=None | headline: +25% onboarding (computed from rates); € pending the clinic's real volume & pricing (DIRECTIONAL — escalate)
+platform: CliniFlow | price=price not set | roi=None
+compose status: escalated | residual: ['invariant line missing', "platform_intro: jargon — spoken product/infra 'idempotent' (say what it DOES)", "case_1: jargon — spoken product/infra 'idempotent' (say what it DOES)", 'case_2: missing a verbatim patient quote (use a pinned quote word-for-word)', "case_3: jargon — spoken product/infra 'idempotent' (say what it DOES)", "case_6: jargon — spoken product/infra 'idempotent' (say what it DOES)", 'case_7: missing a verbatim patient quote (use a pinned quote word-for-word)', "case_2: vary — phrase 'facility maintenance oversight, and' repeats across 4 sections", "case_3: vary — phrase 'facility maintenance oversight, and' repeats across 4 sections", "case_6: vary — phrase 'facility maintenance oversight, and' repeats across 4 sections", "case_2: vary — phrase 'maintenance oversight, and the' repeats across 4 sections", "case_3: vary — phrase 'maintenance oversight, and the' repeats across 4 sections", "case_6: vary — phrase 'maintenance oversight, and the' repeats across 4 sections", "case_2: vary — phrase 'oversight, and the multilingual' repeats across 4 sections", "case_3: vary — phrase 'oversight, and the multilingual' repeats across 4 sections", "case_6: vary — phrase 'oversight, and the multilingual' repeats across 4 sections", 'case_4: tighten — transcript 2129w over 2100w budget', 'case_3: tighten — transcript 2129w over 2100w budget']
+transcript words: 2207
+
+OUTPUT FILE:
+/mnt/projects/dev/factory-graph/runs/validation/teknon_cache/unified_transcript.md

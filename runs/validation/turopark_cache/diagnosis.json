@@ -1,0 +1,123 @@
+{
+  "pains": [
+    {
+      "label": "Poor Appointment Management and Communication Failures",
+      "finding": "The clinic consistently fails to honor appointments, suffers from double-booking and lost appointments, with no communication or apology, leading to patient frustration and wasted time.",
+      "severity": "high",
+      "scope": "addressable",
+      "quotes": [
+        "every time I come there for a check up or treatment i have to wait at least 30 mins!!!",
+        "I waited 30 minutes when I arrived for my booked appointment",
+        "After waiting over 45 minutes for my appointment",
+        "I had to wait half an hour first",
+        "Waited an hour for a simple Covid test.",
+        "took three rescheduled visits to get in as the dentist had covid and the clinic did not contact me to let me know my appointment was cancelled",
+        "they called the day before to move the appointments forward :-(",
+        "They lost our appointment, and even though we brought printed proof of the emails with their confirmation, they did not help us",
+        "They booked the same time with 3 people and that after they are done with the current patient, there would be a further patient they needed to attend to before me",
+        "I had an appointment for 1000. At 1030, I am asking why I have not been attended",
+        "You book online and pay 100 euros. Appointment at 11:21 sharp. No such luck. You arrive, are made to wait, then sent to another lab 1.5 km away.",
+        "Their website says there's limited capacity and gives you a time slot, but when I arrived, I had to queue with people who didn't have an appointment, and I ended up waiting almost two hours to be seen.",
+        "They make you believe you have an appointment at a specific time, and then you end up queuing like everyone else.",
+        "I have triple texted them at different times of the day, they would see the messages each time and not reply",
+        "I get no reply on the clinics WhatsApp messenger for booking appointments",
+        "they ignored my messages and never responded",
+        "I asked if they perform surgery to remove corns. They replied that they didn't know. And this at a podiatric surgery clinic..."
+      ],
+      "frequency": 15,
+      "mean_rating": 1.267,
+      "severity_intensity": 0.8665
+    },
+    {
+      "label": "Misleading or Inflated Pricing and Hidden Fees",
+      "finding": "Patients are charged excessive or undisclosed fees for services, including surprise charges for X-rays, treatments, and follow-ups, with no upfront pricing transparency.",
+      "severity": "high",
+      "scope": "addressable",
+      "quotes": [
+        "the price of 395€. I thanked and left",
+        "I was charged twice for ONE test",
+        "the price of 110Euros was 40Euros more than the next day",
+        "They wanted me to have another appointment with their GP, which is totally useless",
+        "Way over priced.. I paid 130 for a consultation fee alone. Ridiculous",
+        "I went in for a toothache and paid 600 Euros for two cavities. I left with one cavity untreated.",
+        "they said it wasn’t because they were unable to do it but because that was the policy which hadn’t been explained before hand",
+        "they said I would need to pay and then ask to be reimbursed by my insurance",
+        "I was told I could come in at midday but as it was a Saturday there would be a €140.00 charge which I accepted",
+        "No quote in advance, they did not do any professional work and did not explain it properly and the prices are too high.",
+        "You ask them for a copy of your invoice, and of course, they don't send it...",
+        "The receptionist sends me to another center and tells me it's non-refundable."
+      ],
+      "frequency": 12,
+      "mean_rating": 1.333,
+      "severity_intensity": 0.8335
+    },
+    {
+      "label": "Unprofessional and Dismissive Staff Behavior",
+      "finding": "Front-desk and reception staff are repeatedly described as rude, dismissive, unresponsive, and unprofessional, often refusing to acknowledge patient communications.",
+      "severity": "high",
+      "scope": "addressable",
+      "quotes": [
+        "the receptionist giggled and we’re not very nice to me",
+        "the nurse told us that she could no longer take blood and that she had to go",
+        "reception girl rude when questioning about the lateness of the appointment",
+        "Staff is super unfriendly",
+        "Very rude receptionist. Spoke to me and other customers like we were dogs.",
+        "They don't reply to your emails even though they read them.",
+        "The doctor seemed bothered that I'm requesting a service for which I paid 150£ for a 20minute consultation",
+        "my gums are sore from how fast and quick she went through my mouth with the tools"
+      ],
+      "frequency": 8,
+      "mean_rating": 1.125,
+      "severity_intensity": 0.9375
+    },
+    {
+      "label": "Systemic Failures in Digital Booking and Online Services",
+      "finding": "Online booking systems falsely promise reserved time slots, fail to support proper appointment booking, and direct patients to external labs, undermining trust in digital services.",
+      "severity": "high",
+      "scope": "addressable",
+      "quotes": [
+        "they sell you a covid test with a timeslot online, but then it turns out that there is no timeslot reserved for you",
+        "you have to queue in the street at a laboratory",
+        "They stated you will receive your COVID-19 Rapid Antigenic test result in 15 mins on their website, but explain that it takes one hour once you took it.",
+        "I have to wait 16 days for a urine test! They initially told me it would only take four days!",
+        "the website does not work in English properly so I can't book an appointment there either",
+        "I had to wait days to actually book an appointment"
+      ],
+      "frequency": 6,
+      "mean_rating": 1.0,
+      "severity_intensity": 1.0
+    },
+    {
+      "label": "Refund and Financial Policy Non-Compliance",
+      "finding": "Refunds for canceled appointments or unused services are repeatedly delayed, denied, or never processed despite documented requests and communication.",
+      "severity": "high",
+      "scope": "addressable",
+      "quotes": [
+        "I have sent emails requesting they process my refund. No reply. No refund",
+        "They finally refunded me after I opened a dispute on PayPal",
+        "I haven't received a refund despite exchanging 12 emails with customer service, who promised a refund the following week."
+      ],
+      "frequency": 3,
+      "mean_rating": 1.0,
+      "severity_intensity": 1.0
+    },
+    {
+      "label": "Inadequate or Unsafe Medical Care",
+      "finding": "Patients report receiving substandard, dangerous, or incorrect medical care, including misdiagnoses, improper procedures, and lack of follow-up for serious conditions.",
+      "severity": "high",
+      "scope": "out_of_scope",
+      "quotes": [
+        "during the root canal, my roots were overfilled, a very unprofessional thing to do",
+        "he ended up injecting me just the diluent in the arm because he forgot to mix it with the actual vaccine",
+        "they made me believe that it was best to place a filling and crown on the affected tooth immediately",
+        "The doctor told me it was due to a bad bite and recommended taking ibuprofen. As a result, I went to another clinic, where they examined me and found an abscess."
+      ],
+      "frequency": 3,
+      "mean_rating": 1.0,
+      "severity_intensity": 1.0
+    }
+  ],
+  "coverage": 0.547,
+  "content_hash": "e5fad1762836069f",
+  "issues": []
+}

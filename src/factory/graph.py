@@ -16,6 +16,7 @@ def build_factory_graph(checkpointer=None):
 
     # stages
     g.add_node("diagnose", nodes.diagnose)
+    g.add_node("evaluate_state", nodes.evaluate_state)   # grounded current-state evaluation (corpus-only)
     g.add_node("design_solution", nodes.design_solution)
     g.add_node("research_economics", nodes.research_economics)
     g.add_node("compose_story", nodes.compose_story)
@@ -32,10 +33,11 @@ def build_factory_graph(checkpointer=None):
 
     g.add_edge(START, "diagnose")
 
-    # 1. DIAGNOSE → gate
+    # 1. DIAGNOSE → gate → (current-state EVALUATION) → DESIGN
     g.add_edge("diagnose", "eval_diagnosis")
     g.add_conditional_edges("eval_diagnosis", nodes.route_after_diagnosis,
-                            {"design_solution": "design_solution", "escalate": "escalate"})
+                            {"design_solution": "evaluate_state", "escalate": "escalate"})
+    g.add_edge("evaluate_state", "design_solution")     # evaluation is a graph NODE, then design proceeds
 
     # 2. DESIGN → gate
     g.add_edge("design_solution", "eval_design")

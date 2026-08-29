@@ -252,6 +252,7 @@ class FactoryState(BaseModel):
 
     params: "FactoryParams" = Field(default_factory=lambda: FactoryParams())  # stage params on the graph
     diagnosis: list[PainCluster] = Field(default_factory=list)
+    current_state: Any = None                # grounded current-state EVALUATION (corpus-only, € fail-closed)
     solution_spec: GraphSpec | None = None
     economics: MoneyModel | None = None      # QUANTIFY output, consumed by COMPOSE
     value_story: ValueStory | None = None

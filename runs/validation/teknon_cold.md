@@ -1,0 +1,5 @@
+Hi, I’m reaching out because I’ve been reviewing patient feedback from your clinic’s public channels—and one line stood out: *“I’ve been trying to book an appointment both by calling all their numbers and by email and it’s impossible!”*  
+
+That’s not just frustration—it’s a signal. Even with strong clinical care, persistent breakdowns in digital and administrative systems can silently erode trust and access. Clinics this size often leave a mid-five to six-figure sum on the table each year from gaps like this—though I can’t say that’s your exact number. I’d be happy to run a quick, no-cost teardown of your current booking flow and patient touchpoints to see exactly where the disconnects are.  
+
+I’m not here to point fingers—your systems likely work well in many ways. But the AI knows exactly where its job ends and the human’s begins. If you’re open to a 15-minute free review, just reply “Teardown” and I’ll send over a simple form. No pitch, no pressure. Just clarity.

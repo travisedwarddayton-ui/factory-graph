@@ -1,0 +1,12 @@
+running unified pipeline (diagnose→evaluate→design→quantify→economics→technical→platform→compose→produce) …
+
+===== UNIFIED RUN =====
+diagnosis pains: 7
+evaluation: complaints=460 complaint_share=0.7302 severity_mix_index=0.6586 | gate clean | money=None
+economics (grounded): uplift_pct=0.25 annual_eur=None | headline: +25% onboarding (computed from rates); € pending the clinic's real volume & pricing (DIRECTIONAL — escalate)
+platform: CliniFlow | price=price not set | roi=None
+compose status: escalated | residual: ["platform_intro: jargon — spoken product/infra 'idempotent' (say what it DOES)", "case_3: hype/multiplier '95%'", "case_3: jargon — spoken product/infra 'idempotent' (say what it DOES)", "case_5: jargon — spoken product/infra 'payload' (say what it DOES)", "case_6: jargon — spoken product/infra 'idempotent' (say what it DOES)", "case_4: vary — phrase 'unified intake and event' repeats across 4 sections", "case_7: vary — phrase 'unified intake and event' repeats across 4 sections", "platform_intro: vary — phrase 'unified intake and event' repeats across 4 sections"]
+transcript words: 2695
+
+OUTPUT FILE:
+/mnt/projects/dev/factory-graph/runs/validation/teknon_cache/unified_transcript.md

@@ -1,0 +1,119 @@
+{
+  "name": "ClinicFlow",
+  "positioning": "A unified patient engagement platform for medical clinics that automates scheduling, pricing, communication, booking, and refund workflows using shared operational infrastructure.",
+  "substrate": [
+    "unified intake & event log",
+    "priority & routing engine",
+    "operational dashboards",
+    "human-in-the-loop escalation",
+    "access control & audit",
+    "real-time calendar sync service"
+  ],
+  "modules": [
+    {
+      "name": "Automated Appointment Scheduling and Confirmation System",
+      "pains": [
+        "Poor Appointment Management and Communication Failures"
+      ],
+      "capability": "Prevents double-booking and lost appointments by validating real-time availability and automatically sending confirmations via SMS, email, or phone.",
+      "uses": [
+        "priority & routing engine",
+        "real-time calendar sync service",
+        "unified intake & event log"
+      ],
+      "shares_with": [
+        "Automated Refund Processing and Policy Enforcement Engine",
+        "Digital Booking System with Real-Time Sync and Lab Integration",
+        "Staff Conduct and Communication Protocol with Real-Time Feedback",
+        "Upfront Service Pricing Portal with Itemized Cost Breakdown"
+      ],
+      "value_eur_point": null
+    },
+    {
+      "name": "Upfront Service Pricing Portal with Itemized Cost Breakdown",
+      "pains": [
+        "Misleading or Inflated Pricing and Hidden Fees"
+      ],
+      "capability": "Displays exact, non-negotiable service prices with itemized breakdowns before booking, locking costs at time of selection.",
+      "uses": [
+        "access control & audit",
+        "operational dashboards",
+        "unified intake & event log"
+      ],
+      "shares_with": [
+        "Automated Appointment Scheduling and Confirmation System",
+        "Automated Refund Processing and Policy Enforcement Engine",
+        "Digital Booking System with Real-Time Sync and Lab Integration",
+        "Staff Conduct and Communication Protocol with Real-Time Feedback"
+      ],
+      "value_eur_point": null
+    },
+    {
+      "name": "Staff Conduct and Communication Protocol with Real-Time Feedback",
+      "pains": [
+        "Unprofessional and Dismissive Staff Behavior"
+      ],
+      "capability": "Enforces mandatory interaction scripts and documents patient feedback for performance review and compliance.",
+      "uses": [
+        "human-in-the-loop escalation",
+        "operational dashboards",
+        "unified intake & event log"
+      ],
+      "shares_with": [
+        "Automated Appointment Scheduling and Confirmation System",
+        "Automated Refund Processing and Policy Enforcement Engine",
+        "Digital Booking System with Real-Time Sync and Lab Integration",
+        "Upfront Service Pricing Portal with Itemized Cost Breakdown"
+      ],
+      "value_eur_point": null
+    },
+    {
+      "name": "Digital Booking System with Real-Time Sync and Lab Integration",
+      "pains": [
+        "Systemic Failures in Digital Booking and Online Services"
+      ],
+      "capability": "Synchronizes online booking with live calendar availability and automatically redirects to pre-confirmed in-network labs.",
+      "uses": [
+        "priority & routing engine",
+        "real-time calendar sync service",
+        "unified intake & event log"
+      ],
+      "shares_with": [
+        "Automated Appointment Scheduling and Confirmation System",
+        "Automated Refund Processing and Policy Enforcement Engine",
+        "Staff Conduct and Communication Protocol with Real-Time Feedback",
+        "Upfront Service Pricing Portal with Itemized Cost Breakdown"
+      ],
+      "value_eur_point": null
+    },
+    {
+      "name": "Automated Refund Processing and Policy Enforcement Engine",
+      "pains": [
+        "Refund and Financial Policy Non-Compliance"
+      ],
+      "capability": "Triggers refunds for early cancellations with real-time status updates and auditable approvals.",
+      "uses": [
+        "access control & audit",
+        "operational dashboards",
+        "unified intake & event log"
+      ],
+      "shares_with": [
+        "Automated Appointment Scheduling and Confirmation System",
+        "Digital Booking System with Real-Time Sync and Lab Integration",
+        "Staff Conduct and Communication Protocol with Real-Time Feedback",
+        "Upfront Service Pricing Portal with Itemized Cost Breakdown"
+      ],
+      "value_eur_point": null
+    }
+  ],
+  "price": {
+    "model": "one-time",
+    "amount_eur": null
+  },
+  "recoverable_point_eur": null,
+  "recoverable_low_eur": null,
+  "recoverable_high_eur": null,
+  "roi_multiple": null,
+  "payback_note": "",
+  "flags": []
+}

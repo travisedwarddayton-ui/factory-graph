@@ -1,0 +1,38 @@
+{
+  "pains": [
+    {
+      "label": "Poor staff attitude and customer disregard",
+      "finding": "Dealership staff consistently ignore or treat customers with rudeness and dismissiveness, leading to frustration and a sense of being undervalued.",
+      "severity": "high",
+      "scope": "addressable",
+      "quotes": [
+        "I waited for 35 minutes with 0 service or any acknowledgment minus a few rude glances.",
+        "I walked in and nobody greeted me.",
+        "none of the staff spoke to us after being inside for 10 minutes.",
+        "she gave me an extremely rude and entitled answer.",
+        "Maybe it was because they were attending to the other people who showed up with gold chains and fake watches",
+        "I wasn’t wearing bad clothing and I didn’t look like shit."
+      ],
+      "frequency": 2,
+      "mean_rating": 1.0,
+      "severity_intensity": 1.0
+    },
+    {
+      "label": "Lack of transparency in service communication and estimates",
+      "finding": "Dealership fails to provide timely repair estimates and repeatedly miscommunicates service completion status, resulting in wasted customer time and eroded trust.",
+      "severity": "high",
+      "scope": "addressable",
+      "quotes": [
+        "They failed to write up estimate even though that was 1 of the 3 things my vehicle was brought in for",
+        "I was asked why didnt I say something about it before as if thats an excuse",
+        "both times when I arrived, it wasn’t"
+      ],
+      "frequency": 2,
+      "mean_rating": 1.0,
+      "severity_intensity": 1.0
+    }
+  ],
+  "coverage": 0.333,
+  "content_hash": "f07549500d21d053",
+  "issues": []
+}

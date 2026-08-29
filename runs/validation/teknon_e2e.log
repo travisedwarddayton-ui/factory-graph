@@ -1,0 +1,64 @@
+loaded 630 reviews → 460 complaints
+  [run ] diagnosis …
+  DIAGNOSE: 7 pains, coverage 0.476, gate clean
+  [run ] architecture …
+  DESIGN: 7 elements, gate ["DESIGN: element 'Care Coordination Hub' responsibility is vague (opens with hand-wave 'maintain', no concrete mechanism)"]
+  [run ] quant …
+
+===== TEKNON VALIDATION OUTPUT =====
+PAINS (derived from Teknon's own reviews):
+  - [addressable] Systemic delays and poor triage in emergency and outpatient care (freq=82)
+  - [addressable] Rude, unprofessional, and dismissive staff behavior (freq=46)
+  - [addressable] Inadequate communication and coordination across care teams (freq=44)
+  - [addressable] Poor facility conditions, hygiene, and infrastructure (freq=30)
+  - [addressable] Ineffective and unresponsive customer service (freq=25)
+  - [addressable] Inadequate staffing and resource shortages (freq=16)
+  - [addressable] Language and cultural communication barriers (freq=9)
+
+DESIGN components (pain-driven):
+  • Triage Prioritization Engine  → ['Systemic delays and poor triage in emergency and outpatient care']
+      Automatically route incoming patient cases to appropriate care pathways based on urgency and clinical criteria, using real-time tr
+  • Staff Conduct Accountability System  → ['Rude, unprofessional, and dismissive staff behavior']
+      Enforce standardized behavioral expectations through mandatory monthly training modules on empathy and professionalism, with docum
+  • Care Coordination Hub  → ['Inadequate communication and coordination across care teams']
+      Maintain a persistent, shared patient context across care teams using a centralized, real-time clinical record system that logs al
+  • Facility Maintenance and Hygiene Oversight  → ['Poor facility conditions, hygiene, and infrastructure']
+      Implement a daily inspection checklist with digital reporting and automated alerts for maintenance issues, ensuring all facilities
+  • Patient Service Response System  → ['Ineffective and unresponsive customer service']
+      Route all patient inquiries through a centralized digital queue with automated acknowledgment and escalation protocols, ensuring e
+  • Dynamic Staffing Allocation System  → ['Inadequate staffing and resource shortages']
+      Monitor real-time workload across departments using live patient volume and staff availability data, then dynamically assign staff
+  • Multilingual Care Access Program  → ['Language and cultural communication barriers']
+      Provide on-demand interpretation services via video and phone, with staff trained in cultural competency and all patient forms and
+
+QUANTIFY: net recoverable €135,000 | gate flags
+
+NARRATIVE:
+ TITLE: Centro Médico Teknon: Cutting €135K in Avoidable Delays with AI-Driven Triage
+ HOOK : When patients waited 3 hours for a 200€ consultation—only to be sent away—Centro Médico Teknon turned to AI to fix systemic breakdowns in care access, staff behavior, and team coordination.
+  • Systemic delays and poor triage in emergency and outpatient care (€49,000): Chronic delays from poor triage and communication were resolved by automatically routing patient cases to the right care pathways using real-time urgency rules and historical wait-time data, ensuring timely access to urgent care.
+      quote: "Wait 3 hours for a consultation for 200€ and still not get it."
+  • Rude, unprofessional, and dismissive staff behavior (€27,000): Unprofessional staff behavior that eroded patient trust was addressed by enforcing standardized empathy and professionalism training with documented feedback and performance reviews tied to disciplinary actions.
+      quote: "The reception lady was very rude with us, disrespecting our situation and making"
+  • Inadequate communication and coordination across care teams (€26,000): Fragmented care due to information gaps was eliminated by maintaining a persistent, shared clinical record across teams, ensuring all decisions and handoffs were logged in real time for continuity and safety.
+      quote: "They didn't even bother to show up to remove my IV lines"
+ CTA  : See how AI-driven workflows reduced avoidable delays and restored patient trust—recoverable at €135K. — the AI knows exactly where its job ends and the human's begins
+ flags: ['COMPOSE QA: passed all grounding checks (attempt 1)']
+ hard grounding: ALL TRUE
+
+LEAKAGE CHECK: 'turó'/'turo' present? False | invariant: the AI knows exactly where its job ends and the human's begins
+OUTPUT: /mnt/projects/dev/factory-graph/runs/validation/teknon_narrative.json
+running self-improvement loop (build transcript → score → improve weakest axis → repeat) …
+
+===== PER-ITERATION OBJECTIVE ANALYSIS =====
+  iter 1: composite=79.1  human=77  technical=66  value=94  hard=18 | deficiencies: technical 66<70; economics: hype/multiplier '5%'; case_2: vary — phrase 'here’s what i’d build:' repeats across 8 sections; case_3: vary — phrase 'here’s what i’d build:' repeats across 8 sections; case_4: vary — phrase 'here’s what i’d build:' repeats across 8 sections; case_5: vary — phrase 'here’s what i’d build:' repeats across 8 sections; case_6: vary — phrase 'here’s what i’d build:' repeats across 8 sections; case_7: vary — phrase 'here’s what i’d build:' repeats across 8 sections; close: vary — phrase 'here’s what i’d build:' repeats across 8 sections; case_2: vary — phrase 'what i’d build: a' repeats across 8 sections; case_3: vary — phrase 'what i’d build: a' repeats across 8 sections; case_4: vary — phrase 'what i’d build: a' repeats across 8 sections; case_5: vary — phrase 'what i’d build: a' repeats across 8 sections; case_6: vary — phrase 'what i’d build: a' repeats across 8 sections; case_7: vary — phrase 'what i’d build: a' repeats across 8 sections; close: vary — phrase 'what i’d build: a' repeats across 8 sections; case_3: vary — phrase 'this could recover between' repeats across 4 sections; case_4: vary — phrase 'this could recover between' repeats across 4 sections; case_7: vary — phrase 'this could recover between' repeats across 4 sections
+  iter 2: composite=79.4  human=78  technical=66  value=94  hard=1 | deficiencies: technical 66<70; economics: hype/multiplier '5%'
+  iter 3: composite=79.4  human=78  technical=66  value=94  hard=1 | deficiencies: technical 66<70; economics: hype/multiplier '5%'
+  iter 4: composite=79.4  human=78  technical=66  value=94  hard=1 | deficiencies: technical 66<70; economics: hype/multiplier '5%'
+
+STATUS: escalated
+final axes: {'human': 78.1, 'technical': 65.8, 'value': 94.3}  composite=79.4
+sub-metrics: {'human': {'hype': 1, 'vague': 4, 'spoken_jargon': 0, 'passive': 13, 'sentence_len_sd': 9.0, 'words': 2121}, 'technical': {'mechanism_markers': 29, 'numeric_specifics': 19, 'mechanism_coverage': 0.77, 'vague': 4}, 'value': {'pain_coverage': 0.86, 'grounded_eur_mentions': 16, 'directional_honesty': True}}
+BATCHED ESCALATION (only what the loop couldn't lift): ["economics: hype/multiplier '5%'"]
+
+words=2028 (~13.1 min)  OUTPUT: /mnt/projects/dev/factory-graph/runs/validation/teknon_transcript_improved.md

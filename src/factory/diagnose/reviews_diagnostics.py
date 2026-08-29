@@ -36,10 +36,12 @@ class Review(BaseModel):
 class Pain(BaseModel):
     label: str                     # emergent, derived from the corpus
     finding: str                   # one consultant-style line (part 8)
-    severity: str = "medium"       # low | medium | high (part 6)
+    severity: str = "medium"       # low | medium | high — GROUNDED in supporting-review ratings (part 6)
     scope: str = "addressable"     # addressable | out_of_scope (part 7)
     quotes: list[str] = Field(default_factory=list)   # verbatim, grounded (part 5)
     frequency: int = 0             # distinct supporting reviews (part 6)
+    mean_rating: float | None = None        # mean star rating of supporting reviews (None = ungrounded)
+    severity_intensity: float | None = None  # (3 − mean_rating)/2 ∈ [0,1]; dissatisfaction intensity
 
 
 class Diagnosis(BaseModel):
@@ -295,12 +297,26 @@ def ground(pains: list[Pain], reviews: list[Review]) -> list[Pain]:
 
 # ── part 6: quantify ──────────────────────────────────────────────────────────────────
 def quantify(pains: list[Pain], reviews: list[Review]) -> list[Pain]:
-    corpus = [_norm(r.text) for r in reviews]
+    """Frequency AND severity, both GROUNDED in the corpus. A review supports a pain if it contains
+    any of the pain's quotes; severity is derived from the star ratings of those supporting reviews
+    (1★ = most severe), NOT from the LLM's label and NOT from the cluster max-aggregation. Ratings
+    are in the complaint band [1,3] (diagnose filters ≤3★), so intensity = (3 − mean)/2 ∈ [0,1]."""
+    corpus = [(_norm(r.text), r.rating) for r in reviews]
     out: list[Pain] = []
     for p in pains:
-        freq = sum(1 for c in corpus if any(_norm(q) in c for q in p.quotes))
-        sev = p.severity if p.severity in _SEVERITIES else "medium"
-        out.append(p.model_copy(update={"frequency": freq, "severity": sev}))
+        nq = [_norm(q) for q in p.quotes]
+        supporting = [rating for (c, rating) in corpus if any(q in c for q in nq)]
+        freq = len(supporting)
+        ratings = [r for r in supporting if isinstance(r, int) and 0 <= r <= 5]
+        if ratings:                                          # grounded severity
+            mean_rating = round(sum(ratings) / len(ratings), 3)
+            intensity = round(max(0.0, min(1.0, (3.0 - mean_rating) / 2.0)), 4)   # 1★→1.0, 3★→0.0
+            sev = "high" if mean_rating <= 1.5 else "medium" if mean_rating <= 2.3 else "low"
+        else:                                                # no rated support → fail closed (flag via None)
+            mean_rating, intensity = None, None
+            sev = p.severity if p.severity in _SEVERITIES else "medium"
+        out.append(p.model_copy(update={"frequency": freq, "severity": sev,
+                                        "mean_rating": mean_rating, "severity_intensity": intensity}))
     return sorted(out, key=lambda p: -p.frequency)
 
 
